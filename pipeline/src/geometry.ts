@@ -65,8 +65,10 @@ export class MeshBuilder {
   positions: number[] = [];
   normals: number[] = [];
   uv: number[] = [];
+  colors: number[] = [];
+  color: number[] = [1, 1, 1];
 
-  triangle(a: number[], b: number[], c: number[]): void {
+  triangle(a: number[], b: number[], c: number[], uv?: number[][]): void {
     const [ax = 0, ay = 0, az = 0] = a;
     const [bx = 0, by = 0, bz = 0] = b;
     const [cx = 0, cy = 0, cz = 0] = c;
@@ -76,12 +78,24 @@ export class MeshBuilder {
     const len = Math.hypot(nx, ny, nz);
     if (len < 1e-9) return;
     this.positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
-    for (let i = 0; i < 3; i++) this.normals.push(nx / len, ny / len, nz / len);
+    for (let i = 0; i < 3; i++) {
+      this.normals.push(nx / len, ny / len, nz / len);
+      this.colors.push(...this.color);
+    }
+    if (uv) {
+      for (const [u = 0, v = 0] of uv) this.uv.push(u, v);
+      return;
+    }
     const horizontal = Math.hypot(nx, nz);
     for (const [x = 0, y = 0, z = 0] of [a, b, c]) {
       if (Math.abs(ny) > 1e-8) this.uv.push(x, -z);
       else this.uv.push((nz * x - nx * z) / horizontal, y);
     }
+  }
+
+  quad([a = [], b = [], c = [], d = []]: number[][], [u0 = 0, v0 = 0, u1 = 0, v1 = 0]: number[]): void {
+    this.triangle(a, b, c, [[u0, v0], [u1, v0], [u1, v1]]);
+    this.triangle(a, c, d, [[u0, v0], [u1, v1], [u0, v1]]);
   }
 
   flat(shape: Shape, y: number | ((x: number, north: number) => number)): void {

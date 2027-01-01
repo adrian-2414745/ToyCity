@@ -44,6 +44,7 @@ export interface Polygon {
   tags: Tags;
   outer: LatLon[][];
   inner: LatLon[][];
+  nodes: number[];
 }
 
 export interface Line {
@@ -88,7 +89,7 @@ function joinRings(parts: LatLon[][]): LatLon[][] {
   return rings;
 }
 
-const areaKeys = ['building', 'landuse', 'leisure', 'water', 'area'];
+const areaKeys = ['building', 'landuse', 'leisure', 'water', 'area', 'man_made'];
 
 function isAreaWay(tags: Tags): boolean {
   if (tags.area === 'no') return false;
@@ -105,7 +106,7 @@ export function convert(data: OverpassResponse): { polygons: Polygon[]; lines: L
     if (e.type === 'way') {
       const g = e.geometry ?? [];
       if (g.length < 2) continue;
-      if (isClosed(g) && isAreaWay(tags)) polygons.push({ id: `w${String(e.id)}`, tags, outer: [g], inner: [] });
+      if (isClosed(g) && isAreaWay(tags)) polygons.push({ id: `w${String(e.id)}`, tags, outer: [g], inner: [], nodes: e.nodes ?? [] });
       else if (tags.highway !== undefined) lines.push({ id: `w${String(e.id)}`, tags, points: g, nodes: e.nodes ?? [] });
     } else if (e.type === 'node') {
       points.push(e);
@@ -113,7 +114,7 @@ export function convert(data: OverpassResponse): { polygons: Polygon[]; lines: L
       const ways = e.members.filter((m) => m.type === 'way');
       const outer = joinRings(ways.filter((m) => m.role !== 'inner').map((m) => m.geometry ?? []));
       const inner = joinRings(ways.filter((m) => m.role === 'inner').map((m) => m.geometry ?? []));
-      if (outer.length > 0) polygons.push({ id: `r${String(e.id)}`, tags, outer, inner });
+      if (outer.length > 0) polygons.push({ id: `r${String(e.id)}`, tags, outer, inner, nodes: [] });
     }
   }
   return { polygons, lines, points };

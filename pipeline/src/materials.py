@@ -6,12 +6,29 @@ from typing import Literal, cast
 
 import bpy
 from bpy.types import (
-    Image, Material, Mesh, Node, NodeSocket, NodeSocketColor, NodeSocketFloat,
-    ShaderNodeGroup, ShaderNodeMath, ShaderNodeTexImage, ShaderNodeTexNoise, ShaderNodeTree,
+    Image, Material, Mesh, Node, NodeSocket, NodeSocketColor, NodeSocketFloat, Object,
+    ShaderNodeAmbientOcclusion, ShaderNodeGroup, ShaderNodeMath, ShaderNodeTexImage, ShaderNodeTexNoise, ShaderNodeTree,
 )
 
 OUT = Path("out").resolve()
 SIZE = 1024
+COLUMN = 512
+Box = tuple[float, float, float, float, float, float, int]
+PLASTER, CONCRETE, GLASS, PVC, WOOD, DOOR, METAL, ALUMINIUM, GRILLE, SILL, RIB_PLASTER, RIB_METAL = range(12)
+PARTS: tuple[tuple[str, tuple[float, float, float], float, bool], ...] = (
+    ("plaster", (0.78, 0.77, 0.74), 0.9, True),
+    ("concrete", (0.5, 0.5, 0.48), 0.92, True),
+    ("glass", (0.03, 0.035, 0.04), 0.1, False),
+    ("pvc", (0.88, 0.88, 0.86), 0.4, False),
+    ("wood", (0.22, 0.12, 0.06), 0.6, False),
+    ("door", (0.25, 0.2, 0.16), 0.5, False),
+    ("metal", (0.55, 0.57, 0.58), 0.55, True),
+    ("aluminium", (0.18, 0.18, 0.19), 0.4, False),
+    ("grille", (0.06, 0.06, 0.06), 0.7, False),
+    ("sill", (0.7, 0.7, 0.7), 0.6, False),
+    ("rib_plaster", (0.78, 0.77, 0.74), 0.9, False),
+    ("rib_metal", (0.55, 0.57, 0.58), 0.55, False),
+)
 
 
 def shader_tree(material: Material) -> ShaderNodeTree:
@@ -48,6 +65,25 @@ def load_image(name: str, data: bool) -> Image:
         data_space(image)
     image.pack()
     return image
+
+
+def save(image: Image) -> None:
+    image.filepath_raw = str(OUT / f"{image.name}.png")
+    image.file_format = "PNG"
+    image.save()
+
+
+def pack_orm(name: str, rough: Image, ao: Image, width: int, height: int) -> None:
+    pixels = array("f", rough.pixels[:])
+    ao_pixels = ao.pixels[:]
+    for i in range(0, len(pixels), 4):
+        pixels[i] = ao_pixels[i]
+        pixels[i + 2] = 0.0
+        pixels[i + 3] = 1.0
+    orm = bpy.data.images.new(f"{name}_orm", width, height, alpha=False)
+    data_space(orm)
+    orm.pixels[:] = pixels
+    save(orm)
 
 
 def bake_images(name: str, color: tuple[float, float, float], roughness: float, scale: float) -> None:
@@ -107,11 +143,6 @@ def bake_images(name: str, color: tuple[float, float, float], roughness: float, 
         bpy.ops.object.bake(type=kind, margin=0)
         return image
 
-    def save(image: Image) -> None:
-        image.filepath_raw = str(OUT / f"{image.name}.png")
-        image.file_format = "PNG"
-        image.save()
-
     save(bake("albedo", "EMIT", socket_out(tint, 0)))
     save(bake("normal", "NORMAL"))
     rough = tree.nodes.new("ShaderNodeMapRange")
@@ -131,18 +162,178 @@ def bake_images(name: str, color: tuple[float, float, float], roughness: float, 
         vertex.co.z = 0.003 * sin(tau * (19 * x + 7 * y)) * cos(tau * (11 * x - 13 * y))
     relief.data.update()
     ao_image = bake("ao", "EMIT", socket_out(ao, "AO"))
-    rough_pixels = array("f", rough_image.pixels[:])
-    ao_pixels = ao_image.pixels[:]
-    count = len(rough_pixels)
-    for i in range(0, count, 4):
-        rough_pixels[i] = ao_pixels[i]
-        rough_pixels[i + 2] = 0.0
-        rough_pixels[i + 3] = 1.0
-    orm = bpy.data.images.new(f"{name}_orm", SIZE, SIZE, alpha=False)
-    data_space(orm)
-    orm.pixels[:] = rough_pixels
-    save(orm)
+    pack_orm(name, rough_image, ao_image, SIZE, SIZE)
     bpy.data.objects.remove(relief, do_unlink=True)
+
+
+def wall(x0: float, x1: float, y0: float, y1: float, material: int) -> list[Box]:
+    boxes = [(0.0, 3.0, 0.0, y0, -0.3, 0.0, material), (0.0, 3.0, y1, 3.0, -0.3, 0.0, material),
+             (0.0, x0, y0, y1, -0.3, 0.0, material), (x1, 3.0, y0, y1, -0.3, 0.0, material)]
+    return [b for b in boxes if b[1] > b[0] and b[3] > b[2]]
+
+
+def frame(x0: float, x1: float, y0: float, y1: float, width: float, material: int) -> list[Box]:
+    return [(x0, x1, y0, y0 + width, -0.15, -0.09, material), (x0, x1, y1 - width, y1, -0.15, -0.09, material),
+            (x0, x0 + width, y0, y1, -0.15, -0.09, material), (x1 - width, x1, y0, y1, -0.15, -0.09, material)]
+
+
+def window(x0: float, x1: float, y0: float, y1: float, width: float, material: int, face: int) -> list[Box]:
+    middle = (x0 + x1) / 2
+    return [*wall(x0, x1, y0, y1, face), (x0, x1, y0, y1, -0.17, -0.15, GLASS), *frame(x0, x1, y0, y1, width, material),
+            (middle - width / 2, middle + width / 2, y0, y1, -0.15, -0.09, material),
+            (x0 - 0.05, x1 + 0.05, y0 - 0.05, y0, -0.15, 0.05, SILL)]
+
+
+def door(x0: float, x1: float, height: float, face: int) -> list[Box]:
+    return [*wall(x0, x1, 0.0, height, face), (x0, x1, 0.0, height, -0.17, -0.12, DOOR),
+            (x0 + 0.12, x1 - 0.12, 1.0, height - 0.25, -0.12, -0.11, GLASS),
+            ((x0 + x1) / 2 - 0.03, (x0 + x1) / 2 + 0.03, 0.0, height, -0.12, -0.1, DOOR)]
+
+
+def ribs(material: int, rib: int, step: float, width: float, depth: float) -> list[Box]:
+    count = int(2.7 / step) + 1
+    return [(0.0, 3.0, 0.0, 3.0, -0.3, 0.0, material)] + [
+        (0.15 + i * step, 0.15 + i * step + width, 0.0, 3.0, 0.0, depth, rib) for i in range(count)
+        if 0.15 + i * step + width <= 2.86]
+
+
+BLOC: tuple[list[Box], ...] = (
+    window(0.75, 2.25, 0.9, 2.4, 0.07, PVC, PLASTER),
+    window(0.75, 2.25, 0.9, 2.4, 0.09, WOOD, PLASTER) + [(0.75, 2.25, 1.95, 2.04, -0.15, -0.09, WOOD)],
+    window(1.15, 1.85, 1.5, 2.7, 0.06, PVC, PLASTER),
+    door(0.6, 2.0, 2.35, PLASTER) + [(2.0, 2.4, 0.0, 2.35, -0.17, -0.15, GLASS), *frame(2.0, 2.4, 0.0, 2.35, 0.05, ALUMINIUM)],
+    [(0.0, 3.0, 0.0, 3.0, -0.3, 0.0, PLASTER)],
+    [*wall(1.3, 1.7, 0.35, 0.6, CONCRETE), (1.3, 1.7, 0.35, 0.6, -0.2, -0.15, GRILLE)]
+    + [(1.33 + i * 0.1, 1.37 + i * 0.1, 0.35, 0.6, -0.15, -0.1, ALUMINIUM) for i in range(4)],
+    ribs(PLASTER, RIB_PLASTER, 0.25, 0.08, 0.03),
+    [(0.0, 3.0, 0.0, 3.0, -0.12, -0.08, GLASS)] + [(x, x + 0.1, 0.0, 3.0, -0.08, 0.0, PVC) for x in (0.0, 0.95, 1.95, 2.9)]
+    + [(0.0, 3.0, y, y + 0.08, -0.08, 0.0, PVC) for y in (0.0, 2.92)],
+)
+
+OTHER: tuple[list[Box], ...] = (
+    ribs(METAL, RIB_METAL, 0.2, 0.06, 0.025),
+    [*wall(0.1, 2.9, 1.1, 2.3, METAL), (0.1, 2.9, 1.1, 2.3, -0.17, -0.15, GLASS), *frame(0.1, 2.9, 1.1, 2.3, 0.05, ALUMINIUM)]
+    + [(x, x + 0.06, 1.1, 2.3, -0.15, -0.09, ALUMINIUM) for x in (0.97, 1.97)],
+    [*wall(0.15, 2.85, 0.2, 2.75, PLASTER), (0.15, 2.85, 0.2, 2.75, -0.17, -0.15, GLASS),
+     *frame(0.15, 2.85, 0.2, 2.75, 0.06, ALUMINIUM), (1.47, 1.53, 0.2, 2.75, -0.15, -0.09, ALUMINIUM),
+     (0.15, 2.85, 2.2, 2.26, -0.15, -0.09, ALUMINIUM)],
+    window(0.9, 2.1, 0.9, 2.25, 0.06, PVC, PLASTER),
+    door(1.0, 2.0, 2.2, PLASTER),
+    [(0.0, 3.0, 0.0, 3.0, -0.3, 0.0, CONCRETE)],
+    [(0.0, 3.0, 0.0, 3.0, -0.3, 0.0, PLASTER)],
+    [(0.0, 3.0, 0.0, 3.0, -0.3, 0.0, PLASTER)],
+)
+
+
+class Part:
+    def __init__(self, name: str, color: tuple[float, float, float], roughness: float, noisy: bool) -> None:
+        self.material = bpy.data.materials.new("atlas_" + name)
+        tree = shader_tree(self.material)
+        tree.nodes.clear()
+        self.tree = tree
+        self.output = tree.nodes.new("ShaderNodeOutputMaterial")
+        self.shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
+        self.emission = tree.nodes.new("ShaderNodeEmission")
+        tint = tree.nodes.new("ShaderNodeMixRGB")
+        cast(NodeSocketColor, tint.inputs[1]).default_value = (*(c * 0.93 for c in color), 1.0)
+        cast(NodeSocketColor, tint.inputs[2]).default_value = (*(c * (1.05 if noisy else 0.93) for c in color), 1.0)
+        noise = cast(ShaderNodeTexNoise, tree.nodes.new("ShaderNodeTexNoise"))
+        number(noise, "Scale", 9.0)
+        number(noise, "Detail", 4.0)
+        tree.links.new(socket_out(noise, "Fac"), tint.inputs[0])
+        self.albedo = socket_out(tint, 0)
+        connect(tree, self.albedo, self.shader, "Base Color")
+        rough = tree.nodes.new("ShaderNodeValue")
+        cast(NodeSocketFloat, socket_out(rough, 0)).default_value = roughness
+        self.roughness = socket_out(rough, 0)
+        connect(tree, self.roughness, self.shader, "Roughness")
+        if not noisy:
+            bevel = tree.nodes.new("ShaderNodeBevel")
+            number(bevel, "Radius", 0.02)
+            connect(tree, socket_out(bevel, "Normal"), self.shader, "Normal")
+        ao = cast(ShaderNodeAmbientOcclusion, tree.nodes.new("ShaderNodeAmbientOcclusion"))
+        ao.only_local = True
+        ao.samples = 32
+        number(ao, "Distance", 0.25)
+        self.ao = socket_out(ao, "AO")
+
+    def mode(self, channel: str) -> None:
+        if channel == "normal":
+            connect(self.tree, socket_out(self.shader, 0), self.output, "Surface")
+            return
+        source = {"albedo": self.albedo, "rough": self.roughness, "ao": self.ao}[channel]
+        connect(self.tree, source, self.emission, "Color")
+        connect(self.tree, socket_out(self.emission, 0), self.output, "Surface")
+
+
+def link(obj: Object) -> None:
+    scene = bpy.context.scene
+    assert scene is not None
+    scene.collection.objects.link(obj)
+
+
+def bake_atlas(name: str, columns: tuple[list[Box], ...]) -> None:
+    parts = [Part(*p) for p in PARTS]
+    vertices: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, int, int, int]] = []
+    indices: list[int] = []
+    for col, boxes in enumerate(columns):
+        for x0, x1, y0, y1, z0, z1, material in boxes:
+            base = len(vertices)
+            x0, x1 = x0 + col * 3, x1 + col * 3
+            vertices += [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                         (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+            for a, b, c, d in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+                faces.append((base + a, base + b, base + c, base + d))
+                indices.append(material)
+    mesh = bpy.data.meshes.new(name + "_relief")
+    mesh.from_pydata(vertices, [], faces)
+    for part in parts:
+        mesh.materials.append(part.material)
+    for polygon, material in zip(mesh.polygons, indices, strict=True):
+        polygon.material_index = material
+    relief = bpy.data.objects.new(name + "_relief", mesh)
+    link(relief)
+
+    width = 3.0 * len(columns)
+    plane_mesh = bpy.data.meshes.new(name + "_plane")
+    plane_mesh.from_pydata([(0.0, 0.0, 0.0), (width, 0.0, 0.0), (width, 3.0, 0.0), (0.0, 3.0, 0.0)], [], [(0, 1, 2, 3)])
+    layer = plane_mesh.uv_layers.new(name="UVMap")
+    assert layer is not None
+    for loop, uv in zip(layer.uv, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)), strict=True):
+        loop.vector = uv
+    target_material = bpy.data.materials.new(name + "_target")
+    tree = shader_tree(target_material)
+    target = cast(ShaderNodeTexImage, tree.nodes.new("ShaderNodeTexImage"))
+    tree.nodes.active = target
+    plane_mesh.materials.append(target_material)
+    plane = bpy.data.objects.new(name + "_plane", plane_mesh)
+    link(plane)
+    view_layer = bpy.context.view_layer
+    assert view_layer is not None
+    bpy.ops.object.select_all(action="DESELECT")
+    relief.select_set(True)
+    plane.select_set(True)
+    view_layer.objects.active = plane
+
+    def bake(channel: str) -> Image:
+        image = bpy.data.images.new(f"{name}_{channel}", COLUMN * len(columns), COLUMN, alpha=False)
+        if channel != "albedo":
+            data_space(image)
+        target.image = image
+        for part in parts:
+            part.mode(channel)
+        bpy.ops.object.bake(type="NORMAL" if channel == "normal" else "EMIT", use_selected_to_active=True,
+                            cage_extrusion=0.25, max_ray_distance=0.6, margin=0)
+        return image
+
+    save(bake("albedo"))
+    save(bake("normal"))
+    rough = bake("rough")
+    ao = bake("ao")
+    pack_orm(name, rough, ao, COLUMN * len(columns), COLUMN)
+    bpy.data.objects.remove(relief, do_unlink=True)
+    bpy.data.objects.remove(plane, do_unlink=True)
 
 
 def apply_maps(material: Material, name: str) -> None:
@@ -188,10 +379,14 @@ def main() -> None:
         ("roads", (0.075, 0.073, 0.07), 0.82, 29.0),
         ("footways", (0.36, 0.34, 0.31), 0.69, 21.0),
         ("curbs", (0.46, 0.44, 0.40), 0.73, 24.0),
+        ("roofs", (0.1, 0.1, 0.1), 0.9, 25.0),
     ):
         bake_images(name, color, roughness, scale)
+    scene.cycles.samples = 16
+    bake_atlas("facade_bloc", BLOC)
+    bake_atlas("facade_other", OTHER)
     bpy.ops.import_scene.gltf(filepath=str(OUT / "world.raw.glb"), import_pack_images=True)
-    for name in ("roads", "footways", "curbs"):
+    for name in ("roads", "footways", "curbs", "roofs", "facade_bloc", "facade_other"):
         material = bpy.data.materials.get(name)
         if material is not None:
             apply_maps(material, name)
@@ -199,7 +394,8 @@ def main() -> None:
     length = int.from_bytes(raw[12:16], "little")
     gltf = cast(dict[str, list[dict[str, dict[str, list[float]]]]], json.loads(raw[20:20 + length]))
     scene["start"] = gltf["scenes"][0]["extras"]["start"]
-    bpy.ops.export_scene.gltf(filepath=str(OUT / "world.baked.glb"), export_format="GLB", export_extras=True)
+    bpy.ops.export_scene.gltf(filepath=str(OUT / "world.baked.glb"), export_format="GLB", export_extras=True,
+                              export_vertex_color="ACTIVE")
 
 
 main()

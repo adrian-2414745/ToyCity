@@ -4,6 +4,9 @@ import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Scen
 const SIZE = { x: 0.45, y: 0.15, z: 0.25 };
 const SPEEDS = [3, 5, 7, 9, 11, 13];
 const RIDE_HEIGHT = 0.222;
+const WHEELBASE = 0.42;
+const MAX_STEER = 0.45;
+const MAX_YAW_RATE = 4;
 
 const gearEl = document.createElement('div');
 gearEl.style.cssText =
@@ -41,6 +44,7 @@ export class Car {
   private readonly previous = new Vector3();
   private readonly previousRotation = new Quaternion();
   private readonly forward = new Vector3();
+  private readonly right = new Vector3();
   private readonly rotation = new Quaternion();
   private readonly body: RAPIER.RigidBody;
   private readonly vehicle: RAPIER.DynamicRayCastVehicleController;
@@ -50,7 +54,7 @@ export class Car {
     this.mesh = new Mesh(new BoxGeometry(SIZE.x, SIZE.y, SIZE.z), new MeshStandardMaterial({ color: 0xd8342c }));
     this.mesh.castShadow = true;
     scene.add(this.mesh);
-    this.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).setAngularDamping(4));
+    this.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).enabledRotations(false, true, false));
     world.createCollider(RAPIER.ColliderDesc.cuboid(SIZE.x / 2, SIZE.y / 2, SIZE.z / 2).setMass(2).setFriction(0.3), this.body);
     world.createCollider(RAPIER.ColliderDesc.cuboid(0.02, 0.015, SIZE.z / 2)
       .setTranslation(0.24, -0.06, 0).setDensity(0), this.body);
@@ -93,9 +97,14 @@ export class Car {
     const limit = direction < 0 ? 3 : (SPEEDS[gear - 1] ?? 3);
     const brake = direction !== 0 && (speed * direction < -0.1 || speed * direction > limit + 0.1);
     const force = !brake && speed * direction < limit ? direction * 4 : 0;
-    const steer = (Number(down('KeyA')) - Number(down('KeyD'))) * 0.45;
+    const steer = Number(down('KeyA')) - Number(down('KeyD'));
+    const yawRate = Math.max(-MAX_YAW_RATE, Math.min(MAX_YAW_RATE, (speed * Math.tan(MAX_STEER * steer)) / WHEELBASE));
+    const v = this.body.linvel();
+    this.right.set(0, 0, 1).applyQuaternion(this.previousRotation);
+    const lateral = this.right.x * v.x + this.right.z * v.z;
+    this.body.setLinvel({ x: v.x - this.right.x * lateral, y: v.y, z: v.z - this.right.z * lateral }, true);
+    this.body.setAngvel({ x: 0, y: yawRate, z: 0 }, true);
     for (let i = 0; i < 4; i++) {
-      this.vehicle.setWheelSteering(i, i < 2 ? steer : 0);
       this.vehicle.setWheelEngineForce(i, i >= 2 ? force : 0);
       this.vehicle.setWheelBrake(i, brake ? 0.35 : 0);
     }

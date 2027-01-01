@@ -5,6 +5,7 @@ import { ClipType } from 'clipper2-ts';
 import type { PathsD } from 'clipper2-ts';
 import { convert } from './osm';
 import type { OverpassResponse, Tags } from './osm';
+import { buildBuildings } from './buildings';
 import { bottom, clipToRect, left, MeshBuilder, op, polygonPaths, right, shapePaths, top } from './geometry';
 import type { Shape } from './geometry';
 import { buildRoads } from './roads';
@@ -12,41 +13,8 @@ import { unproject } from './project';
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 
-const num = (v: string | undefined): number | undefined => {
-  const n = v === undefined ? NaN : parseFloat(v);
-  return Number.isFinite(n) && n > 0 ? n : undefined;
-};
-
-const heightStats = { height: 0, levels: 0, default: 0 };
-function buildingHeight(tags: Tags): number {
-  const h = num(tags.height);
-  if (h !== undefined) {
-    heightStats.height++;
-    return h;
-  }
-  const l = num(tags['building:levels']);
-  if (l !== undefined) {
-    heightStats.levels++;
-    return l * 3;
-  }
-  heightStats.default++;
-  return 3;
-}
-
 const data = JSON.parse(await readFile(root('data/osm.json'), 'utf8')) as OverpassResponse;
 const { polygons, lines, points } = convert(data);
-
-const buildings = new MeshBuilder();
-for (const p of polygons) {
-  if (p.tags.building === undefined) continue;
-  const clipped = clipToRect(polygonPaths(p));
-  if (clipped.length === 0) continue;
-  const h = buildingHeight(p.tags);
-  for (const s of clipped) {
-    buildings.walls(s, h);
-    buildings.flat(s, h);
-  }
-}
 
 const areaOf = (pred: (t: Tags) => boolean): PathsD =>
   polygons.filter((p) => p.tags.building === undefined && pred(p.tags)).flatMap(polygonPaths);
@@ -56,7 +24,11 @@ const parkRaw = clipToRect(areaOf((t) => t.leisure === 'park' || t.leisure === '
 const parkShapes = op(ClipType.Difference, shapePaths(parkRaw), [...shapePaths(pitchShapes), ...shapePaths(waterShapes)]);
 
 const roads = buildRoads(lines, points, polygons.filter((p) => p.tags.amenity === 'parking').flatMap(polygonPaths),
-  [...shapePaths(waterShapes), ...polygons.filter((p) => p.tags.building !== undefined).flatMap(polygonPaths)]);
+  [...shapePaths(waterShapes), ...polygons.filter((p) => p.tags.building !== undefined || p.tags.man_made === 'water_tower')
+    .flatMap(polygonPaths)]);
+const asphaltShapes = roads.geometry.filter(({ name }) => name === 'roads' || name === 'parking' || name === 'cycleways')
+  .flatMap(({ shapes }) => shapePaths(shapes));
+const buildings = buildBuildings(polygons, points, roads.centre, asphaltShapes);
 
 const flatMesh = (list: Shape[], y: number): MeshBuilder => {
   const m = new MeshBuilder();
@@ -80,7 +52,9 @@ for (const path of roads.centre) {
 
 const categories: [string, MeshBuilder, [number, number, number]][] = [
   ['ground', ground, [0.55, 0.55, 0.5]],
-  ['buildings', buildings, [0.85, 0.82, 0.78]],
+  ['facade_bloc', buildings.bloc, [1, 1, 1]],
+  ['facade_other', buildings.other, [1, 1, 1]],
+  ['roofs', buildings.roofs, [1, 1, 1]],
   ['roads', roads.asphalt, [0.25, 0.25, 0.27]],
   ['footways', roads.concrete, [0.7, 0.65, 0.55]],
   ['curbs', roads.faces, [0.55, 0.54, 0.51]],
@@ -89,6 +63,7 @@ const categories: [string, MeshBuilder, [number, number, number]][] = [
   ['pitches', flatMesh(pitchShapes, 0.01), [0.45, 0.7, 0.4]],
 ];
 
+const building = ['facade_bloc', 'facade_other', 'roofs'];
 const doc = new Document();
 const buffer = doc.createBuffer();
 const scene = doc.createScene('world').setExtras({ start });
@@ -98,8 +73,11 @@ for (const [name, m, color] of categories) {
   const normal = doc.createAccessor().setType('VEC3').setArray(new Float32Array(m.normals)).setBuffer(buffer);
   const material = doc.createMaterial(name).setBaseColorFactor([...color, 1]).setRoughnessFactor(1).setMetallicFactor(0);
   const prim = doc.createPrimitive().setAttribute('POSITION', position).setAttribute('NORMAL', normal).setMaterial(material);
-  if (name === 'roads' || name === 'footways' || name === 'curbs') {
+  if (['roads', 'footways', 'curbs', ...building].includes(name)) {
     prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(m.uv)).setBuffer(buffer));
+  }
+  if (building.includes(name)) {
+    prim.setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setArray(new Float32Array(m.colors)).setBuffer(buffer));
   }
   const mesh = doc.createMesh(name).addPrimitive(prim);
   scene.addChild(doc.createNode(name).setMesh(mesh));
@@ -110,7 +88,8 @@ doc.getRoot().setDefaultScene(scene);
 await mkdir(fileURLToPath(new URL('../out/', import.meta.url)), { recursive: true });
 const out = fileURLToPath(new URL('../out/world.raw.glb', import.meta.url));
 await new NodeIO().write(out, doc);
-const collision = [ground, roads.asphalt, roads.concrete, roads.faces].map(({ positions }) => {
+const blocking = { positions: [...roads.faces.positions, ...buildings.collision.positions] };
+const collision = [ground, roads.asphalt, roads.concrete, blocking].map(({ positions }) => {
   const vertices: number[] = [];
   const indices: number[] = [];
   const lookup = new Map<string, number>();
@@ -132,20 +111,24 @@ const collision = [ground, roads.asphalt, roads.concrete, roads.faces].map(({ po
 });
 await writeFile(root('pipeline/out/collision.bin'), Buffer.concat(collision));
 
-const features = roads.geometry.map(({ name, shapes }) => ({
-  type: 'Feature',
-  properties: { surface: name },
-  geometry: {
-    type: 'MultiPolygon',
-    coordinates: shapes.map(({ outer, holes }) => [outer, ...holes].map((ring) =>
-      [...ring, ...ring.slice(0, 1)].map((p) => unproject(p.x, p.y)),
-    )),
-  },
-}));
+const multiPolygon = (shapes: Shape[]) => ({
+  type: 'MultiPolygon',
+  coordinates: shapes.map(({ outer, holes }) => [outer, ...holes].map((ring) =>
+    [...ring, ...ring.slice(0, 1)].map((p) => unproject(p.x, p.y)),
+  )),
+});
+const features = [
+  ...roads.geometry.map(({ name, shapes }) => ({ type: 'Feature', properties: { surface: name }, geometry: multiPolygon(shapes) })),
+  ...buildings.features.map(({ tags, id, height, levels, tint, shapes }) => ({
+    type: 'Feature',
+    properties: { osm: id, building: tags.building, man_made: tags.man_made, height, levels, tint },
+    geometry: multiPolygon(shapes),
+  })),
+];
 await writeFile(root('pipeline/out/world.geometry.geojson'), JSON.stringify({
   type: 'FeatureCollection', attribution: '\u00a9 OpenStreetMap contributors', license: 'https://www.openstreetmap.org/copyright', features,
 }));
 console.log(`ground: ${(right - left).toFixed(1)} x ${(top - bottom).toFixed(1)} m`);
 console.log(`start: [${String(start[0])}, ${String(start[1])}]`);
-console.log(`buildings height=${String(heightStats.height)} levels=${String(heightStats.levels)} default=${String(heightStats.default)}`);
+console.log(`buildings ${JSON.stringify(buildings.stats)}`);
 console.log(`wrote ${out}`);

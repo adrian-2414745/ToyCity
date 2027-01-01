@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { Box3, Mesh, Vector3, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { Box3, Mesh, MeshStandardMaterial, Vector3, type Material, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -14,24 +14,15 @@ export interface LoadedWorld {
   support: Set<number>;
 }
 
+const SHADOW_CASTERS = new Set(['facade_bloc', 'facade_other', 'roofs']);
+const FACADES = new Set(['facade_bloc', 'facade_other']);
+
 function isMesh(obj: Object3D): obj is Mesh {
   return obj instanceof Mesh;
 }
 
-function addTrimesh(world: RAPIER.World, mesh: Mesh): void {
-  const geo = mesh.geometry;
-  const pos = geo.getAttribute('position');
-  const v = new Vector3();
-  const vertices = new Float32Array(pos.count * 3);
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-    vertices[i * 3] = v.x;
-    vertices[i * 3 + 1] = v.y;
-    vertices[i * 3 + 2] = v.z;
-  }
-  const index = geo.getIndex();
-  const indices = index ? Uint32Array.from(index.array) : Uint32Array.from({ length: pos.count }, (_, i) => i);
-  world.createCollider(RAPIER.ColliderDesc.trimesh(vertices, indices));
+function isStandard(material: Material): material is MeshStandardMaterial {
+  return material instanceof MeshStandardMaterial;
 }
 
 function addBox(world: RAPIER.World, hx: number, hy: number, hz: number, x: number, y: number, z: number): void {
@@ -69,12 +60,18 @@ export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World
   scene.add(root);
   root.updateMatrixWorld(true);
 
+  const anisotropy = Math.min(8, renderer.getMaxAnisotropy());
   const bounds = new Box3();
   root.traverse((obj) => {
     if (!isMesh(obj)) return;
     obj.receiveShadow = true;
-    obj.castShadow = obj.name === 'buildings';
-    if (obj.name === 'buildings') addTrimesh(physics, obj);
+    obj.castShadow = SHADOW_CASTERS.has(obj.name);
+    const material = obj.material;
+    if (FACADES.has(obj.name) && !Array.isArray(material) && isStandard(material)) {
+      for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
+        if (texture) texture.anisotropy = anisotropy;
+      }
+    }
     if (obj.name === 'ground') bounds.expandByObject(obj);
   });
 

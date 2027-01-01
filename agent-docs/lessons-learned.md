@@ -15,3 +15,7 @@
 - Cycles AO on a bump-mapped plane baked almost white -> bake AO on a displaced tile and pack the result into ORM.
 - Windows Python default text encoding corrupted a non-ASCII attribution character -> write UTF-8 explicitly or use a Unicode escape in TypeScript.
 - Crossing ramps cut to a nominal road-width offset left a full-height curb across some mapped crossing axes -> find the actual sidewalk intervals and feather the crossing profile at both edges.
+- The pass 2 snapshot had no amenity=parking polygons although the fetch filter listed them (filter added after the fetch) -> re-fetching added 6 mapped parking polygons; compare element IDs against the old snapshot after every fetch
+- Selected-to-active NORMAL bake of axis-aligned box reliefs came out flat -> add a Bevel node (0.02 m) to frame and rib materials only; on wall boxes it draws seam lines where boxes meet
+- Cycles AO node in an emission bake also sees the low-poly bake plane -> build the relief as one mesh object and set the AO node only_local
+- Facade screenshots showed dark strips in the sky -> the camera was inside a lower building and saw its parapet inner faces; test camera spots against the footprints first
