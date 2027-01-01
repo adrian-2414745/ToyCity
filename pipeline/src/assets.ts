@@ -29,4 +29,5 @@ if (process.argv[2] === 'bake') {
   }
   copyFileSync('out/world.optimized.glb', '../game/public/world.glb');
   copyFileSync('out/collision.bin', '../game/public/collision.bin');
+  copyFileSync('out/buildings.json', '../game/public/buildings.json');
 }

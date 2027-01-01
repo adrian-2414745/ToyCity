@@ -9,8 +9,9 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 | Pass 1: massing | Done | `2027-01-01-pass-1/spec.md` | 11ff507 |
 | Pass 2: road network | Done | `2027-01-01-pass-2/spec.md` | 83219eb |
 | Pass 3: buildings | Implemented; street-view check by user pending; car checks skipped | `2027-01-01-pass-3/spec.md` | 90757f2 |
-| Area extension to 2 × 2 km | Done; user measured 100 fps, 10 ms frame time (2.44M triangles per frame) | `2027-01-01-area-extension/plan.md` | |
-| Minimap (100 × 100 m, bottom right; E/N metres, lat/lon, nearest building ID) | Not started; top-down ortho camera, no shadows, 10 Hz | | |
+| Area extension to 2 × 2 km | Done; user measured 100 fps, 10 ms frame time (2.44M triangles per frame) | `2027-01-01-area-extension/plan.md` || ddfea18 |
+| Minimap (100 × 100 m, bottom right; E/N metres, lat/lon, nearest building ID) | Done; user checked fps in visible window. Roofs look close to asphalt on the map (fix optional) | | |
+| RC car model (Blender, from `references/rc-car.png`) | In progress (codex agent); output `assets/models/rc-car/` | | |
 | Sky and clouds | Not started; `SkyMesh` from three 0.188 addons has sun scattering and built-in animated clouds | | |
 | Building-type dictionary and photo-referenced materials | Not started; after minimap. Photos as reference only, generated textures; types like bloc 4L type 1, supermarket; generic signage, no logos | | |
 | Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | | |

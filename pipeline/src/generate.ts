@@ -11,7 +11,7 @@ import { bottom, clipToRect, left, MeshBuilder, op, polygonPaths, right, shapePa
 import type { Shape } from './geometry';
 import { buildRoads } from './roads';
 import { buildFence } from './fence';
-import { unproject } from './project';
+import { centre, unproject } from './project';
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 
@@ -136,6 +136,14 @@ const features = [
 ];
 await writeFile(root('pipeline/out/world.geometry.geojson'), JSON.stringify({
   type: 'FeatureCollection', attribution: '\u00a9 OpenStreetMap contributors', license: 'https://www.openstreetmap.org/copyright', features,
+}));
+const round = (v: number): number => Math.round(v * 10) / 10;
+await writeFile(root('pipeline/out/buildings.json'), JSON.stringify({
+  origin: [centre.lat, centre.lon],
+  buildings: buildings.features.map(({ tags, id, levels, shapes }) => ({
+    id, type: tags.building ?? tags.man_made, levels,
+    rings: shapes.flatMap(({ outer, holes }) => [outer, ...holes].map((ring) => ring.flatMap((p) => [round(p.x), round(p.y)]))),
+  })),
 }));
 console.log(`ground: ${(right - left).toFixed(1)} x ${(top - bottom).toFixed(1)} m`);
 console.log(`start: [${String(start[0])}, ${String(start[1])}]`);

@@ -12,6 +12,7 @@ import { loadWorld } from './world';
 import { Car } from './car';
 import { createCamera, updateCamera } from './camera';
 import { updatePerf } from './perf';
+import { Minimap } from './minimap';
 import './devpanel';
 
 const STEP = 1 / 60;
@@ -54,7 +55,7 @@ physics.timestep = STEP;
 physics.maxCcdSubsteps = 8;
 
 await renderer.init();
-const { start, support } = await loadWorld('/world.glb', scene, physics, renderer);
+const [{ start, support }, minimap] = await Promise.all([loadWorld('/world.glb', scene, physics, renderer), Minimap.load('/buildings.json')]);
 const car = new Car(scene, physics, start, support);
 updateCamera(camera, car.position, car.yaw, 0, true);
 
@@ -80,6 +81,8 @@ void renderer.setAnimationLoop((time) => {
   updateCamera(camera, car.position, car.yaw, dt);
   sun.position.set(car.position.x + 40, car.position.y + 80, car.position.z + 30);
   sun.target.position.copy(car.position);
+  minimap.update(renderer, scene, car.position, car.yaw, dt);
   renderer.render(scene, camera);
+  minimap.draw(renderer);
   updatePerf(renderer, dt);
 });

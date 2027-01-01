@@ -21,3 +21,5 @@
 - Facade screenshots showed dark strips in the sky -> the camera was inside a lower building and saw its parapet inner faces; test camera spots against the footprints first
 - Clipper NonZero difference with clip paths of mixed orientation cancels where a clockwise ring overlaps a counter-clockwise one (deck footprints did not cut sidewalks under ramps) -> orient every clip ring positive (areaD > 0) before mixing it with other clip paths
 - Manual renderer.render calls in the same animation frame skip the shadow pass, so renderer.info shows fewer draw calls -> read renderer.info.render after a real requestAnimationFrame
+- WebGPURenderer with tone mapping redraws through an internal framebuffer, so a minimap drawn into the canvas with setViewport is overwritten by the next full-frame render -> render the minimap at 10 Hz into a RenderTarget and draw it each frame as a QuadMesh with autoClear false and setViewport (y from the top); the output pass samples with screenUV, so it only touches that viewport
+- Minimap viewport was read from getBoundingClientRect before its text was filled, so the map drew 39 px too low -> read the rect after each text update

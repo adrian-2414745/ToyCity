@@ -4,5 +4,6 @@ pipeline/out/
 game/public/world.glb
 game/public/basis/
 game/public/collision.bin
+game/public/buildings.json
 pipeline/.venv/
 pipeline/src/__pycache__/
