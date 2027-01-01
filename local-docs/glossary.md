@@ -11,7 +11,7 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **glTF / glb**: standard 3D file format (glb = single binary file). *`world.glb`, `rc-car.glb`.*
 - **Mesh**: a 3D shape made of vertices and triangles. *One merged mesh per material category, e.g. `roads`, `facade_bloc`.*
 - **Mesh merging / batching**: combining many objects into one mesh to cut draw calls. *All buildings of one material are one mesh.*
-- **Quantization**: storing vertex positions with fewer bits to shrink files. *16-bit positions (about 3 cm steps) after the area grew to 2 × 2 km.*
+- **Quantization**: storing vertex positions with fewer bits to shrink files. *16-bit positions (about 3 cm steps) after the area grew to 2 × 2 km; each mesh gets its own grid, so flat layers need more than 3 cm spacing or a check.*
 - **Mesh compression (meshopt)**: lossless packing of mesh data in the glb. *gltf-transform `meshopt`; game uses `MeshoptDecoder`.*
 - **Headless**: running a program without its window, from scripts. *Blender `-b` in `pnpm bake`; the car model build.*
 - **Snapshot**: saved copy of source data so builds are repeatable. *`data/osm.json` from Overpass.*
@@ -72,6 +72,9 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **Curb / lowered curb / flush**: raised edge / ramped edge at a crossing / no step. *From OSM `kerb=*` on crossing nodes.*
 - **Collision proxy**: a simple shape for physics instead of the detailed render mesh. *`collision.bin`: road, slabs, curb faces, ramps.*
 - **Trimesh collider**: a physics collider made of triangles. *Buildings and road proxies in Rapier.*
+- **Road markings (decal-style mesh)**: thin flat polygons laid just above a surface instead of painting a texture. *`road_markings`: centre and lane lines, zebras, 2 cm above the asphalt.*
+- **Polyline offsetting**: shifting a line sideways by a fixed distance, mitring the corners. *Lane boundaries from the road centreline.*
+- **Dash pattern**: repeating painted/gap lengths measured along a line. *3 m dash, 6 m gap.*
 
 ## Buildings
 
@@ -112,7 +115,7 @@ Term: meaning. *Italic*: where ToyCity uses it.
 ## Planned
 
 - **Instancing**: drawing many copies of one mesh in one draw call. *Trees, benches, lamps, parked cars.*
-- **Decal**: a thin textured layer on top of a surface. *Road lines, crosswalks, cracks.*
+- **Decal (textured)**: a thin textured layer on top of a surface. *Cracks, worn paint, arrows (road lines are plain meshes now).*
 - **Impostor / billboard**: a flat picture of a 3D object that faces the camera, used far away. *Distant trees.*
 - **Post-processing / AO**: effects applied to the finished image; ambient occlusion darkens corners. *Rendering realism step.*
 - **IBL (image-based lighting)**: lighting the scene from an image of the sky. *Rendering realism step.*

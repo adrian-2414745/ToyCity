@@ -12,27 +12,27 @@ const widths: Record<string, number> = {
 const walk = new Set(['footway', 'path', 'pedestrian', 'steps']);
 const sidewalkTypes = new Set(['primary', 'secondary', 'tertiary', 'residential']);
 const wideSidewalk = new Set(['primary', 'secondary', 'tertiary']);
-const roadY = 0.02;
-const roadType = (tags: Tags): string => (tags.highway ?? '').replace(/_link$/, '');
-const isRoad = (tags: Tags): boolean => widths[roadType(tags)] !== undefined;
+export const roadY = 0.02;
+export const roadType = (tags: Tags): string => (tags.highway ?? '').replace(/_link$/, '');
+export const isRoad = (tags: Tags): boolean => widths[roadType(tags)] !== undefined;
 
-function halfWidth(tags: Tags): number | undefined {
+export function halfWidth(tags: Tags): number | undefined {
   const standard = widths[roadType(tags)];
   if (standard === undefined) return walk.has(tags.highway ?? '') || tags.highway === 'cycleway' ? 1 : undefined;
   const lanes = Number(tags.lanes);
   return (lanes === 1 ? 4 : lanes > 1 ? lanes * 3 : standard) / 2;
 }
-const buffer = (path: PathD, width: number): PathsD =>
+export const buffer = (path: PathD, width: number): PathsD =>
   inflatePathsD([path], width, JoinType.Round, EndType.Round);
 const difference = (subject: PathsD, clip: PathsD): Shape[] => op(ClipType.Difference, subject, clip);
-const pathOf = (line: Line): PathD => line.points.map(({ lat, lon }) => project(lat, lon));
+export const pathOf = (line: Line): PathD => line.points.map(({ lat, lon }) => project(lat, lon));
 
-function axis(a: PointD, b: PointD): PointD {
+export function axis(a: PointD, b: PointD): PointD {
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   return { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
 }
 
-function rectangle(p: PointD, d: PointD, from: number, to: number, halfWidth: number): PathD {
+export function rectangle(p: PointD, d: PointD, from: number, to: number, halfWidth: number): PathD {
   const corners: [number, number][] = [[from, -halfWidth], [to, -halfWidth], [to, halfWidth], [from, halfWidth]];
   return corners.map(([u, v]) =>
     ({ x: p.x + d.x * u - d.y * v, y: p.y + d.y * u + d.x * v }));

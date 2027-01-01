@@ -1,10 +1,11 @@
 {
   "version": 0.6,
-  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "generator": "Overpass API 0.7.62.11 87bfad18",
   "osm3s": {
-    "timestamp_osm_base": "2027-01-01T19:25:50Z",
+    "timestamp_osm_base": "2027-01-01T20:53:36Z",
     "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
-  },
+  ,
+    "note": "Served by backend: Overpass9"},
   "elements": [
 
 {
@@ -76,6 +77,15 @@
 },
 {
   "type": "node",
+  "id": 302452434,
+  "lat": 44.4519339,
+  "lon": 26.0468724,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
   "id": 302454210,
   "lat": 44.4521565,
   "lon": 26.0471975,
@@ -85,6 +95,33 @@
     "highway": "crossing",
     "traffic_signals:sound": "yes",
     "traffic_signals:vibration": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 302963402,
+  "lat": 44.4560285,
+  "lon": 26.0477264,
+  "tags": {
+    "traffic_calming": "bump"
+  }
+},
+{
+  "type": "node",
+  "id": 302963431,
+  "lat": 44.4565764,
+  "lon": 26.0482627,
+  "tags": {
+    "traffic_calming": "bump"
+  }
+},
+{
+  "type": "node",
+  "id": 302964087,
+  "lat": 44.4523317,
+  "lon": 26.0471103,
+  "tags": {
+    "highway": "traffic_signals"
   }
 },
 {
@@ -124,6 +161,24 @@
     "highway": "crossing",
     "traffic_signals:sound": "yes",
     "traffic_signals:vibration": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 305003659,
+  "lat": 44.4533018,
+  "lon": 26.0497068,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
+  "id": 305003664,
+  "lat": 44.4534804,
+  "lon": 26.0498509,
+  "tags": {
+    "highway": "traffic_signals"
   }
 },
 {
@@ -183,6 +238,171 @@
 },
 {
   "type": "node",
+  "id": 411316631,
+  "lat": 44.4460331,
+  "lon": 26.0436677,
+  "tags": {
+    "traffic_calming": "bump"
+  }
+},
+{
+  "type": "node",
+  "id": 419547558,
+  "lat": 44.4460544,
+  "lon": 26.0385844,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Pod Ciurel",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "shelter": "no",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 641267304,
+  "lat": 44.4530535,
+  "lon": 26.0481270,
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Piața Crângași",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 642103423,
+  "lat": 44.4527902,
+  "lon": 26.0464698,
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Calea Crângași",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "shelter": "no",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 642103435,
+  "lat": 44.4596351,
+  "lon": 26.0405241,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Liceul Teoretic Marin Preda",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163"
+  }
+},
+{
+  "type": "node",
+  "id": 933636389,
+  "lat": 44.4533767,
+  "lon": 26.0456263,
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Calea Crângași",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 933636474,
+  "lat": 44.4564348,
+  "lon": 26.0428962,
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Mehadiei",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163",
+    "shelter": "no",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 933636510,
+  "lat": 44.4558552,
+  "lon": 26.0432041,
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Mehadiei",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
   "id": 982472536,
   "lat": 44.4623431,
   "lon": 26.0407598,
@@ -214,6 +434,171 @@
 },
 {
   "type": "node",
+  "id": 1749008715,
+  "lat": 44.4521386,
+  "lon": 26.0447694,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008732,
+  "lat": 44.4521741,
+  "lon": 26.0448933,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008733,
+  "lat": 44.4521200,
+  "lon": 26.0446616,
+  "tags": {
+    "amenity": "waste_basket",
+    "check_date": "2023-05-17"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008739,
+  "lat": 44.4521921,
+  "lon": 26.0449672,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008748,
+  "lat": 44.4521641,
+  "lon": 26.0454869,
+  "tags": {
+    "highway": "street_lamp"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008752,
+  "lat": 44.4522058,
+  "lon": 26.0450118,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008762,
+  "lat": 44.4523218,
+  "lon": 26.0448747,
+  "tags": {
+    "amenity": "waste_basket",
+    "check_date": "2023-05-17"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008778,
+  "lat": 44.4522147,
+  "lon": 26.0450404,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008781,
+  "lat": 44.4522248,
+  "lon": 26.0450747,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008788,
+  "lat": 44.4522383,
+  "lon": 26.0451110,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008791,
+  "lat": 44.4521590,
+  "lon": 26.0448369,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008798,
+  "lat": 44.4522441,
+  "lon": 26.0451602,
+  "tags": {
+    "amenity": "waste_basket",
+    "check_date": "2023-05-17"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008800,
+  "lat": 44.4522265,
+  "lon": 26.0452478,
+  "tags": {
+    "highway": "street_lamp"
+  }
+},
+{
+  "type": "node",
+  "id": 1749008802,
+  "lat": 44.4522267,
+  "lon": 26.0452276,
+  "tags": {
+    "amenity": "bench",
+    "backrest": "yes",
+    "check_date": "2023-05-17",
+    "colour": "brown",
+    "material": "wood"
+  }
+},
+{
+  "type": "node",
   "id": 2123779987,
   "lat": 44.4533706,
   "lon": 26.0424379,
@@ -223,6 +608,19 @@
     "addr:postcode": "060342",
     "addr:street": "Strada Locotenent Saidac Gheorghe",
     "entrance": "staircase"
+  }
+},
+{
+  "type": "node",
+  "id": 2159553467,
+  "lat": 44.4521739,
+  "lon": 26.0467126,
+  "tags": {
+    "button_operated": "no",
+    "crossing": "traffic_signals",
+    "highway": "traffic_signals",
+    "traffic_signals:sound": "yes",
+    "traffic_signals:vibration": "no"
   }
 },
 {
@@ -313,6 +711,73 @@
 },
 {
   "type": "node",
+  "id": 2207434645,
+  "lat": 44.4470189,
+  "lon": 26.0361001,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2207434662,
+  "lat": 44.4470061,
+  "lon": 26.0369350,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2425148949,
+  "lat": 44.4522310,
+  "lon": 26.0469665,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
+  "id": 2645443713,
+  "lat": 44.4637031,
+  "lon": 26.0453316,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2645443714,
+  "lat": 44.4637931,
+  "lon": 26.0454107,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2653435914,
+  "lat": 44.4510621,
+  "lon": 26.0472391,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Piața Crângași",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "601",
+    "shelter": "no"
+  }
+},
+{
+  "type": "node",
   "id": 2886046717,
   "lat": 44.4498915,
   "lon": 26.0438881,
@@ -364,6 +829,29 @@
     "entrance": "yes",
     "name": "Sc. C",
     "ref": "C"
+  }
+},
+{
+  "type": "node",
+  "id": 3069387046,
+  "lat": 44.4524846,
+  "lon": 26.0477998,
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Piața Crângași",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "wheelchair": "limited"
   }
 },
 {
@@ -682,6 +1170,24 @@
 },
 {
   "type": "node",
+  "id": 3442672194,
+  "lat": 44.4607463,
+  "lon": 26.0357827,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 3442672295,
+  "lat": 44.4614278,
+  "lon": 26.0366965,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
   "id": 3466344293,
   "lat": 44.4537989,
   "lon": 26.0504657,
@@ -796,6 +1302,18 @@
 },
 {
   "type": "node",
+  "id": 4548825755,
+  "lat": 44.4537177,
+  "lon": 26.0469170,
+  "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "fee": "yes",
+    "parking": "surface"
+  }
+},
+{
+  "type": "node",
   "id": 5241474637,
   "lat": 44.4518473,
   "lon": 26.0469056,
@@ -806,6 +1324,28 @@
     "highway": "crossing",
     "traffic_signals:sound": "no",
     "traffic_signals:vibration": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5259652654,
+  "lat": 44.4460193,
+  "lon": 26.0382571,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "Pod Ciurel",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "shelter": "no",
+    "tactile_paving": "no"
   }
 },
 {
@@ -1296,6 +1836,61 @@
 },
 {
   "type": "node",
+  "id": 8320218233,
+  "lat": 44.4595155,
+  "lon": 26.0401219,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Liceul Teoretic Marin Preda",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "old_name": "Rușețu",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163"
+  }
+},
+{
+  "type": "node",
+  "id": 8394828618,
+  "lat": 44.4625778,
+  "lon": 26.0407870,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Bd. Constructorilor",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163"
+  }
+},
+{
+  "type": "node",
+  "id": 8394828652,
+  "lat": 44.4635009,
+  "lon": 26.0415287,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Bd. Constructorilor",
+    "network": "Societatea de Transport București",
+    "network:short": "STB",
+    "network:wikidata": "Q2280353",
+    "operator": "Societatea de Transport București",
+    "operator:short": "STB",
+    "public_transport": "platform",
+    "ref": "162, 163"
+  }
+},
+{
+  "type": "node",
   "id": 9084003562,
   "lat": 44.4631932,
   "lon": 26.0417146,
@@ -1316,11 +1911,39 @@
 },
 {
   "type": "node",
+  "id": 9173353681,
+  "lat": 44.4556510,
+  "lon": 26.0404788,
+  "tags": {
+    "access": "permissive",
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
   "id": 9757173282,
   "lat": 44.4531547,
   "lon": 26.0495296,
   "tags": {
     "entrance": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9922104826,
+  "lat": 44.4638438,
+  "lon": 26.0376415,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 9922104827,
+  "lat": 44.4628721,
+  "lon": 26.0366873,
+  "tags": {
+    "barrier": "lift_gate"
   }
 },
 {
@@ -1550,6 +2173,28 @@
 },
 {
   "type": "node",
+  "id": 10082341316,
+  "lat": 44.4618337,
+  "lon": 26.0381821,
+  "tags": {
+    "barrier": "block",
+    "bicycle": "yes",
+    "foot": "yes",
+    "material": "concrete",
+    "motor_vehicle": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 10082382349,
+  "lat": 44.4610166,
+  "lon": 26.0393414,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
   "id": 10973319574,
   "lat": 44.4593477,
   "lon": 26.0439295,
@@ -1557,6 +2202,17 @@
     "access": "customers",
     "door": "automatic",
     "entrance": "main"
+  }
+},
+{
+  "type": "node",
+  "id": 11003126768,
+  "lat": 44.4615010,
+  "lon": 26.0295896,
+  "tags": {
+    "barrier": "bollard",
+    "bollard": "fixed",
+    "material": "metal"
   }
 },
 {
@@ -1581,6 +2237,55 @@
     "crossing": "uncontrolled",
     "crossing:markings": "yes",
     "highway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11248991694,
+  "lat": 44.4559144,
+  "lon": 26.0477462,
+  "tags": {
+    "antenna:type": "small_cell",
+    "communication:4g": "yes",
+    "communication:5g": "yes",
+    "communication:mobile_phone": "yes",
+    "direction": "220",
+    "highway": "street_lamp",
+    "man_made": "mast",
+    "support": "pole",
+    "tower:type": "communication"
+  }
+},
+{
+  "type": "node",
+  "id": 12016317719,
+  "lat": 44.4551076,
+  "lon": 26.0374845,
+  "tags": {
+    "amenity": "bench",
+    "armrest": "no",
+    "backrest": "yes",
+    "material": "wood",
+    "seats": "3"
+  }
+},
+{
+  "type": "node",
+  "id": 12016347458,
+  "lat": 44.4552764,
+  "lon": 26.0373652,
+  "tags": {
+    "amenity": "waste_basket"
+  }
+},
+{
+  "type": "node",
+  "id": 12103390436,
+  "lat": 44.4471340,
+  "lon": 26.0281035,
+  "tags": {
+    "barrier": "gate",
+    "gate:type": "double"
   }
 },
 {
@@ -1669,12 +2374,46 @@
 },
 {
   "type": "node",
+  "id": 12796114735,
+  "lat": 44.4467340,
+  "lon": 26.0430843,
+  "tags": {
+    "access": "private",
+    "barrier": "lift_gate",
+    "lift_gate:type": "single"
+  }
+},
+{
+  "type": "node",
+  "id": 12796114736,
+  "lat": 44.4466491,
+  "lon": 26.0435700,
+  "tags": {
+    "access": "private",
+    "barrier": "lift_gate",
+    "lift_gate:type": "single"
+  }
+},
+{
+  "type": "node",
   "id": 13103325858,
   "lat": 44.4592579,
   "lon": 26.0438420,
   "tags": {
     "access": "private",
     "entrance": "garage"
+  }
+},
+{
+  "type": "node",
+  "id": 13103370980,
+  "lat": 44.4593842,
+  "lon": 26.0439479,
+  "tags": {
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "material": "wood"
   }
 },
 {
@@ -1708,6 +2447,15 @@
     "crossing": "uncontrolled",
     "crossing:markings": "yes",
     "highway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 13250015713,
+  "lat": 44.4604571,
+  "lon": 26.0466366,
+  "tags": {
+    "barrier": "gate"
   }
 },
 {
@@ -1790,6 +2538,17 @@
 },
 {
   "type": "node",
+  "id": 13352118173,
+  "lat": 44.4631123,
+  "lon": 26.0368879,
+  "tags": {
+    "access": "private",
+    "barrier": "gate",
+    "locked": "yes"
+  }
+},
+{
+  "type": "node",
   "id": 13439390996,
   "lat": 44.4525134,
   "lon": 26.0503269,
@@ -1801,6 +2560,30 @@
 },
 {
   "type": "node",
+  "id": 13449839509,
+  "lat": 44.4506662,
+  "lon": 26.0489683,
+  "tags": {
+    "access": "private",
+    "barrier": "lift_gate",
+    "horse": "no",
+    "locked": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13449839510,
+  "lat": 44.4506631,
+  "lon": 26.0490543,
+  "tags": {
+    "access": "private",
+    "barrier": "lift_gate",
+    "horse": "no",
+    "locked": "yes"
+  }
+},
+{
+  "type": "node",
   "id": 13460422068,
   "lat": 44.4512226,
   "lon": 26.0466462,
@@ -1808,6 +2591,15 @@
     "crossing": "uncontrolled",
     "crossing:markings": "yes",
     "highway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 13528748719,
+  "lat": 44.4469108,
+  "lon": 26.0361635,
+  "tags": {
+    "barrier": "gate"
   }
 },
 {
@@ -1830,6 +2622,46 @@
     "crossing": "uncontrolled",
     "crossing:markings": "yes",
     "highway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 14191147437,
+  "lat": 44.4565153,
+  "lon": 26.0479477,
+  "tags": {
+    "direction": "backward",
+    "highway": "give_way"
+  }
+},
+{
+  "type": "node",
+  "id": 14191147438,
+  "lat": 44.4563419,
+  "lon": 26.0482855,
+  "tags": {
+    "direction": "forward",
+    "highway": "give_way"
+  }
+},
+{
+  "type": "node",
+  "id": 14191147439,
+  "lat": 44.4565462,
+  "lon": 26.0482333,
+  "tags": {
+    "direction": "forward",
+    "highway": "give_way"
+  }
+},
+{
+  "type": "node",
+  "id": 14191147440,
+  "lat": 44.4562891,
+  "lon": 26.0479717,
+  "tags": {
+    "direction": "backward",
+    "highway": "give_way"
   }
 },
 {
@@ -1874,6 +2706,15 @@
     "crossing": "uncontrolled",
     "crossing:markings": "yes",
     "highway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 14203912929,
+  "lat": 44.4585638,
+  "lon": 26.0298172,
+  "tags": {
+    "amenity": "bench"
   }
 },
 {
@@ -8223,6 +9064,55 @@
 },
 {
   "type": "way",
+  "id": 40849681,
+  "bounds": {
+    "minlat": 44.4589278,
+    "minlon": 26.0419493,
+    "maxlat": 44.4603415,
+    "maxlon": 26.0442010
+  },
+  "nodes": [
+    497013450,
+    497013455,
+    9922562906,
+    497013456,
+    497013457,
+    642340939,
+    497013460,
+    1769840790,
+    497013461,
+    9315820564,
+    3978924351,
+    497013462,
+    497013450
+  ],
+  "geometry": [
+    { "lat": 44.4599020, "lon": 26.0421169 },
+    { "lat": 44.4602851, "lon": 26.0431596 },
+    { "lat": 44.4603284, "lon": 26.0435521 },
+    { "lat": 44.4603415, "lon": 26.0436705 },
+    { "lat": 44.4600558, "lon": 26.0442010 },
+    { "lat": 44.4597503, "lon": 26.0438780 },
+    { "lat": 44.4594445, "lon": 26.0435547 },
+    { "lat": 44.4592994, "lon": 26.0434013 },
+    { "lat": 44.4590568, "lon": 26.0431448 },
+    { "lat": 44.4592318, "lon": 26.0428199 },
+    { "lat": 44.4589278, "lon": 26.0424984 },
+    { "lat": 44.4592237, "lon": 26.0419493 },
+    { "lat": 44.4599020, "lon": 26.0421169 }
+  ],
+  "tags": {
+    "addr:city": "București",
+    "addr:housenumber": "17",
+    "addr:postcode": "060553",
+    "addr:street": "Strada Rușețu",
+    "amenity": "school",
+    "barrier": "fence",
+    "name": "Liceul Teoretic Marin Preda"
+  }
+},
+{
+  "type": "way",
   "id": 44027223,
   "bounds": {
     "minlat": 44.4597812,
@@ -9847,6 +10737,68 @@
     "layer": "-1",
     "tunnel": "yes",
     "width": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 143296117,
+  "bounds": {
+    "minlat": 44.4522084,
+    "minlon": 26.0470195,
+    "maxlat": 44.4525000,
+    "maxlon": 26.0474462
+  },
+  "nodes": [
+    1568088401,
+    8291116364,
+    1531243735
+  ],
+  "geometry": [
+    { "lat": 44.4525000, "lon": 26.0474462 },
+    { "lat": 44.4522471, "lon": 26.0470776 },
+    { "lat": 44.4522084, "lon": 26.0470195 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "no",
+    "name": "Piața Crângași",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tram": "yes",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 143296118,
+  "bounds": {
+    "minlat": 44.4521422,
+    "minlon": 26.0471054,
+    "maxlat": 44.4524351,
+    "maxlon": 26.0475387
+  },
+  "nodes": [
+    1531243727,
+    8291116366,
+    1568088394
+  ],
+  "geometry": [
+    { "lat": 44.4521422, "lon": 26.0471054 },
+    { "lat": 44.4521789, "lon": 26.0471612 },
+    { "lat": 44.4524351, "lon": 26.0475387 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "no",
+    "name": "Piața Crângași",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tram": "yes",
+    "wheelchair": "limited"
   }
 },
 {
@@ -26002,6 +26954,131 @@
 },
 {
   "type": "way",
+  "id": 259190427,
+  "bounds": {
+    "minlat": 44.4637209,
+    "minlon": 26.0451725,
+    "maxlat": 44.4637478,
+    "maxlon": 26.0452370
+  },
+  "nodes": [
+    2645432853,
+    2645432859
+  ],
+  "geometry": [
+    { "lat": 44.4637209, "lon": 26.0452370 },
+    { "lat": 44.4637478, "lon": 26.0451725 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
+  "id": 259190428,
+  "bounds": {
+    "minlat": 44.4636857,
+    "minlon": 26.0453183,
+    "maxlat": 44.4638251,
+    "maxlon": 26.0454419
+  },
+  "nodes": [
+    2645432847,
+    2645443713,
+    2645445608,
+    2645443714,
+    2645443715
+  ],
+  "geometry": [
+    { "lat": 44.4636857, "lon": 26.0453183 },
+    { "lat": 44.4637031, "lon": 26.0453316 },
+    { "lat": 44.4637606, "lon": 26.0453834 },
+    { "lat": 44.4637931, "lon": 26.0454107 },
+    { "lat": 44.4638251, "lon": 26.0454419 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
+  "id": 259190625,
+  "bounds": {
+    "minlat": 44.4637606,
+    "minlon": 26.0453465,
+    "maxlat": 44.4637774,
+    "maxlon": 26.0453834
+  },
+  "nodes": [
+    2645432862,
+    2645445608
+  ],
+  "geometry": [
+    { "lat": 44.4637774, "lon": 26.0453465 },
+    { "lat": 44.4637606, "lon": 26.0453834 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
+  "id": 259190626,
+  "bounds": {
+    "minlat": 44.4638251,
+    "minlon": 26.0453806,
+    "maxlat": 44.4638547,
+    "maxlon": 26.0454419
+  },
+  "nodes": [
+    2645443715,
+    2645432869
+  ],
+  "geometry": [
+    { "lat": 44.4638251, "lon": 26.0454419 },
+    { "lat": 44.4638547, "lon": 26.0453806 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
+  "id": 259722510,
+  "bounds": {
+    "minlat": 44.4638251,
+    "minlon": 26.0452117,
+    "maxlat": 44.4640743,
+    "maxlon": 26.0455693
+  },
+  "nodes": [
+    2645443715,
+    2651740661,
+    2651740663,
+    2651740664,
+    2651740665,
+    2651740666,
+    2651740667,
+    2651740662,
+    2645432876
+  ],
+  "geometry": [
+    { "lat": 44.4638251, "lon": 26.0454419 },
+    { "lat": 44.4639288, "lon": 26.0455472 },
+    { "lat": 44.4639524, "lon": 26.0455693 },
+    { "lat": 44.4639718, "lon": 26.0455683 },
+    { "lat": 44.4639827, "lon": 26.0455470 },
+    { "lat": 44.4640414, "lon": 26.0454169 },
+    { "lat": 44.4640743, "lon": 26.0453466 },
+    { "lat": 44.4639331, "lon": 26.0452117 },
+    { "lat": 44.4639230, "lon": 26.0452361 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
   "id": 264430823,
   "bounds": {
     "minlat": 44.4526464,
@@ -29112,6 +30189,43 @@
     "height": "10",
     "leisure": "sports_centre",
     "name": "Sala de sport"
+  }
+},
+{
+  "type": "way",
+  "id": 395006197,
+  "bounds": {
+    "minlat": 44.4613599,
+    "minlon": 26.0450968,
+    "maxlat": 44.4624108,
+    "maxlon": 26.0464627
+  },
+  "nodes": [
+    3978924352,
+    3978924355,
+    3978924356,
+    3978924657,
+    2645432759,
+    3978924353,
+    3978924352
+  ],
+  "geometry": [
+    { "lat": 44.4621035, "lon": 26.0464627 },
+    { "lat": 44.4615788, "lon": 26.0459433 },
+    { "lat": 44.4615983, "lon": 26.0459044 },
+    { "lat": 44.4613599, "lon": 26.0456710 },
+    { "lat": 44.4616456, "lon": 26.0450968 },
+    { "lat": 44.4624108, "lon": 26.0458490 },
+    { "lat": 44.4621035, "lon": 26.0464627 }
+  ],
+  "tags": {
+    "addr:city": "București",
+    "addr:housenumber": "54",
+    "addr:postcode": "060283",
+    "addr:street": "Calea Giulești",
+    "amenity": "school",
+    "barrier": "fence",
+    "name": "Şcoala Gimnazială nr. 163"
   }
 },
 {
@@ -36680,6 +37794,59 @@
 },
 {
   "type": "way",
+  "id": 456460821,
+  "bounds": {
+    "minlat": 44.4536879,
+    "minlon": 26.0396129,
+    "maxlat": 44.4547294,
+    "maxlon": 26.0406489
+  },
+  "nodes": [
+    4527174162,
+    2866160381,
+    2866160380,
+    4527174163,
+    4527220309,
+    4527174164,
+    4527174165,
+    9925447748,
+    9925447749,
+    9925447732,
+    4527174166,
+    9925447733,
+    4527174167,
+    4527174168,
+    4527174162
+  ],
+  "geometry": [
+    { "lat": 44.4547294, "lon": 26.0404373 },
+    { "lat": 44.4547116, "lon": 26.0403647 },
+    { "lat": 44.4546446, "lon": 26.0400907 },
+    { "lat": 44.4545971, "lon": 26.0398927 },
+    { "lat": 44.4544870, "lon": 26.0398421 },
+    { "lat": 44.4539890, "lon": 26.0396129 },
+    { "lat": 44.4538693, "lon": 26.0397475 },
+    { "lat": 44.4537740, "lon": 26.0399503 },
+    { "lat": 44.4537691, "lon": 26.0399700 },
+    { "lat": 44.4537637, "lon": 26.0399907 },
+    { "lat": 44.4536879, "lon": 26.0403551 },
+    { "lat": 44.4537128, "lon": 26.0405660 },
+    { "lat": 44.4537407, "lon": 26.0406335 },
+    { "lat": 44.4537671, "lon": 26.0406489 },
+    { "lat": 44.4547294, "lon": 26.0404373 }
+  ],
+  "tags": {
+    "addr:city": "București",
+    "addr:housenumber": "140",
+    "addr:postcode": "060346",
+    "addr:street": "Calea Crângași",
+    "amenity": "school",
+    "barrier": "fence",
+    "name": "Școala Gimnazială nr. 167"
+  }
+},
+{
+  "type": "way",
   "id": 456460822,
   "bounds": {
     "minlat": 44.4545066,
@@ -42871,6 +44038,62 @@
 },
 {
   "type": "way",
+  "id": 621464888,
+  "bounds": {
+    "minlat": 44.4554297,
+    "minlon": 26.0411865,
+    "maxlat": 44.4692837,
+    "maxlon": 26.0607693
+  },
+  "nodes": [
+    5870832195,
+    5870832212,
+    5870832213,
+    5870832211,
+    5870832210,
+    5870832196,
+    5870832209,
+    8692338837,
+    5870832208,
+    5870832207,
+    5870832206,
+    5870832205,
+    5870832204,
+    5870832203,
+    5870832202,
+    5870832201,
+    5870832200,
+    5870832199,
+    5870832198
+  ],
+  "geometry": [
+    { "lat": 44.4554297, "lon": 26.0607693 },
+    { "lat": 44.4560625, "lon": 26.0598493 },
+    { "lat": 44.4564158, "lon": 26.0593476 },
+    { "lat": 44.4596617, "lon": 26.0544620 },
+    { "lat": 44.4619341, "lon": 26.0510342 },
+    { "lat": 44.4624476, "lon": 26.0502570 },
+    { "lat": 44.4639029, "lon": 26.0480542 },
+    { "lat": 44.4649931, "lon": 26.0464451 },
+    { "lat": 44.4655807, "lon": 26.0455517 },
+    { "lat": 44.4666215, "lon": 26.0440347 },
+    { "lat": 44.4673705, "lon": 26.0429540 },
+    { "lat": 44.4681611, "lon": 26.0419106 },
+    { "lat": 44.4683046, "lon": 26.0417578 },
+    { "lat": 44.4683534, "lon": 26.0417108 },
+    { "lat": 44.4684070, "lon": 26.0416679 },
+    { "lat": 44.4686358, "lon": 26.0415083 },
+    { "lat": 44.4686348, "lon": 26.0414721 },
+    { "lat": 44.4687966, "lon": 26.0413755 },
+    { "lat": 44.4692837, "lon": 26.0411865 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall",
+    "level": "0"
+  }
+},
+{
+  "type": "way",
   "id": 624602633,
   "bounds": {
     "minlat": 44.4457195,
@@ -48872,6 +50095,118 @@
 },
 {
   "type": "way",
+  "id": 982221199,
+  "bounds": {
+    "minlat": 44.4601872,
+    "minlon": 26.0472667,
+    "maxlat": 44.4604357,
+    "maxlon": 26.0477632
+  },
+  "nodes": [
+    9084003552,
+    9084003551
+  ],
+  "geometry": [
+    { "lat": 44.4604357, "lon": 26.0472667 },
+    { "lat": 44.4601872, "lon": 26.0477632 }
+  ],
+  "tags": {
+    "name": "George Vâlsan",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "11, 44",
+    "tram": "yes",
+    "width": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 982221200,
+  "bounds": {
+    "minlat": 44.4604736,
+    "minlon": 26.0464764,
+    "maxlat": 44.4607610,
+    "maxlon": 26.0470544
+  },
+  "nodes": [
+    9084003554,
+    9084003553
+  ],
+  "geometry": [
+    { "lat": 44.4604736, "lon": 26.0470544 },
+    { "lat": 44.4607610, "lon": 26.0464764 }
+  ],
+  "tags": {
+    "name": "George Vâlsan",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "11, 44",
+    "tram": "yes",
+    "width": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 982221201,
+  "bounds": {
+    "minlat": 44.4629994,
+    "minlon": 26.0417290,
+    "maxlat": 44.4632078,
+    "maxlon": 26.0421266
+  },
+  "nodes": [
+    9084003557,
+    9084003556
+  ],
+  "geometry": [
+    { "lat": 44.4632078, "lon": 26.0417290 },
+    { "lat": 44.4629994, "lon": 26.0421266 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "no",
+    "name": "Bd. Constructorilor",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "11, 44",
+    "shelter": "yes",
+    "tram": "yes",
+    "width": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 982221202,
+  "bounds": {
+    "minlat": 44.4630482,
+    "minlon": 26.0417825,
+    "maxlat": 44.4632620,
+    "maxlon": 26.0421789
+  },
+  "nodes": [
+    9084003559,
+    9084003558
+  ],
+  "geometry": [
+    { "lat": 44.4632620, "lon": 26.0417825 },
+    { "lat": 44.4630482, "lon": 26.0421789 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "no",
+    "name": "Bd. Constructorilor",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "11, 44",
+    "shelter": "yes",
+    "tram": "yes",
+    "width": "1"
+  }
+},
+{
+  "type": "way",
   "id": 982221203,
   "bounds": {
     "minlat": 44.4631932,
@@ -50229,6 +51564,69 @@
   "tags": {
     "conveying": "yes",
     "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1082697080,
+  "bounds": {
+    "minlat": 44.4580594,
+    "minlon": 26.0386414,
+    "maxlat": 44.4586652,
+    "maxlon": 26.0403409
+  },
+  "nodes": [
+    9922562822,
+    642340912,
+    9922524095,
+    9922524094,
+    9922524093,
+    9922524092,
+    9922562828,
+    9922524091,
+    9922524090,
+    9922562829,
+    9922562830,
+    9922562831,
+    9922562832,
+    9922524089,
+    9922562827,
+    9922562826,
+    9922562825,
+    9922562824,
+    9922562823,
+    9922562822
+  ],
+  "geometry": [
+    { "lat": 44.4586652, "lon": 26.0386650 },
+    { "lat": 44.4584481, "lon": 26.0403409 },
+    { "lat": 44.4581279, "lon": 26.0402534 },
+    { "lat": 44.4581069, "lon": 26.0402405 },
+    { "lat": 44.4580894, "lon": 26.0402215 },
+    { "lat": 44.4580768, "lon": 26.0401972 },
+    { "lat": 44.4580658, "lon": 26.0401661 },
+    { "lat": 44.4580594, "lon": 26.0401252 },
+    { "lat": 44.4580625, "lon": 26.0400502 },
+    { "lat": 44.4580978, "lon": 26.0397634 },
+    { "lat": 44.4580883, "lon": 26.0397603 },
+    { "lat": 44.4581754, "lon": 26.0390238 },
+    { "lat": 44.4581637, "lon": 26.0390184 },
+    { "lat": 44.4581772, "lon": 26.0389232 },
+    { "lat": 44.4581835, "lon": 26.0388722 },
+    { "lat": 44.4583482, "lon": 26.0386723 },
+    { "lat": 44.4583986, "lon": 26.0386505 },
+    { "lat": 44.4584434, "lon": 26.0386440 },
+    { "lat": 44.4585170, "lon": 26.0386414 },
+    { "lat": 44.4586652, "lon": 26.0386650 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "name": "Stație de transformare Crângași 110/10 kV",
+    "operator": "Enel",
+    "operator:wikidata": "Q651222",
+    "power": "substation",
+    "substation": "distribution",
+    "voltage": "110000;10000"
   }
 },
 {
@@ -55736,6 +57134,62 @@
 },
 {
   "type": "way",
+  "id": 1331597370,
+  "bounds": {
+    "minlat": 44.4454405,
+    "minlon": 26.0498931,
+    "maxlat": 44.4483640,
+    "maxlon": 26.0592412
+  },
+  "nodes": [
+    257546214,
+    7486783142,
+    7486783143,
+    12320506932,
+    257546212,
+    7517129509,
+    12318894149,
+    7517129508,
+    7517129507,
+    255136842,
+    257546218,
+    7487602495,
+    3619455107,
+    257546217,
+    3488474473,
+    8793034175,
+    257546216,
+    3619524693
+  ],
+  "geometry": [
+    { "lat": 44.4454405, "lon": 26.0498931 },
+    { "lat": 44.4467996, "lon": 26.0504194 },
+    { "lat": 44.4467316, "lon": 26.0507598 },
+    { "lat": 44.4483265, "lon": 26.0513589 },
+    { "lat": 44.4483640, "lon": 26.0513723 },
+    { "lat": 44.4480135, "lon": 26.0516851 },
+    { "lat": 44.4479772, "lon": 26.0517063 },
+    { "lat": 44.4479270, "lon": 26.0517159 },
+    { "lat": 44.4478776, "lon": 26.0517089 },
+    { "lat": 44.4467039, "lon": 26.0529107 },
+    { "lat": 44.4461136, "lon": 26.0535115 },
+    { "lat": 44.4463234, "lon": 26.0536923 },
+    { "lat": 44.4455871, "lon": 26.0553344 },
+    { "lat": 44.4455740, "lon": 26.0553636 },
+    { "lat": 44.4457686, "lon": 26.0561645 },
+    { "lat": 44.4459745, "lon": 26.0570345 },
+    { "lat": 44.4464851, "lon": 26.0591189 },
+    { "lat": 44.4462065, "lon": 26.0592412 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "fence_type": "wall",
+    "height": "3",
+    "material": "concrete"
+  }
+},
+{
+  "type": "way",
   "id": 1357887671,
   "bounds": {
     "minlat": 44.4587486,
@@ -57065,6 +58519,35 @@
   "tags": {
     "building": "yes",
     "shop": "newsagent"
+  }
+},
+{
+  "type": "way",
+  "id": 1443855434,
+  "bounds": {
+    "minlat": 44.4605912,
+    "minlon": 26.0444919,
+    "maxlat": 44.4608896,
+    "maxlon": 26.0449702
+  },
+  "nodes": [
+    13249160035,
+    13249160036,
+    13249160037,
+    13249160034,
+    13249160035
+  ],
+  "geometry": [
+    { "lat": 44.4608316, "lon": 26.0449702 },
+    { "lat": 44.4608896, "lon": 26.0448613 },
+    { "lat": 44.4607252, "lon": 26.0444919 },
+    { "lat": 44.4605912, "lon": 26.0447142 },
+    { "lat": 44.4608316, "lon": 26.0449702 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "leisure": "dog_park",
+    "lit": "yes"
   }
 },
 {
@@ -65745,6 +67228,34 @@
 },
 {
   "type": "way",
+  "id": 1489562919,
+  "bounds": {
+    "minlat": 44.4523718,
+    "minlon": 26.0468032,
+    "maxlat": 44.4524910,
+    "maxlon": 26.0469806
+  },
+  "nodes": [
+    13653176846,
+    13653176845,
+    13653176848,
+    13653176844,
+    13653176847
+  ],
+  "geometry": [
+    { "lat": 44.4524427, "lon": 26.0469806 },
+    { "lat": 44.4523718, "lon": 26.0468580 },
+    { "lat": 44.4523969, "lon": 26.0468295 },
+    { "lat": 44.4524201, "lon": 26.0468032 },
+    { "lat": 44.4524910, "lon": 26.0469258 }
+  ],
+  "tags": {
+    "barrier": "wall",
+    "material": "mixed"
+  }
+},
+{
+  "type": "way",
   "id": 1489562920,
   "bounds": {
     "minlat": 44.4523969,
@@ -65866,6 +67377,80 @@
 },
 {
   "type": "way",
+  "id": 1489562926,
+  "bounds": {
+    "minlat": 44.4517673,
+    "minlon": 26.0476403,
+    "maxlat": 44.4519086,
+    "maxlon": 26.0477948
+  },
+  "nodes": [
+    13653176860,
+    13653176859,
+    13653176858,
+    13653176857
+  ],
+  "geometry": [
+    { "lat": 44.4518821, "lon": 26.0477948 },
+    { "lat": 44.4517673, "lon": 26.0477195 },
+    { "lat": 44.4517937, "lon": 26.0476403 },
+    { "lat": 44.4519086, "lon": 26.0477157 }
+  ],
+  "tags": {
+    "barrier": "wall",
+    "material": "mixed"
+  }
+},
+{
+  "type": "way",
+  "id": 1489562928,
+  "bounds": {
+    "minlat": 44.4521556,
+    "minlon": 26.0469328,
+    "maxlat": 44.4522154,
+    "maxlon": 26.0470103
+  },
+  "nodes": [
+    13653176872,
+    13653176864,
+    13653176867
+  ],
+  "geometry": [
+    { "lat": 44.4521556, "lon": 26.0469426 },
+    { "lat": 44.4521630, "lon": 26.0469328 },
+    { "lat": 44.4522154, "lon": 26.0470103 }
+  ],
+  "tags": {
+    "barrier": "wall",
+    "material": "mixed"
+  }
+},
+{
+  "type": "way",
+  "id": 1489562929,
+  "bounds": {
+    "minlat": 44.4520819,
+    "minlon": 26.0470282,
+    "maxlat": 44.4521342,
+    "maxlon": 26.0471160
+  },
+  "nodes": [
+    13653176868,
+    13653176869,
+    13653176856
+  ],
+  "geometry": [
+    { "lat": 44.4521342, "lon": 26.0471160 },
+    { "lat": 44.4520819, "lon": 26.0470385 },
+    { "lat": 44.4520897, "lon": 26.0470282 }
+  ],
+  "tags": {
+    "barrier": "wall",
+    "material": "mixed"
+  }
+},
+{
+  "type": "way",
   "id": 1489562931,
   "bounds": {
     "minlat": 44.4521453,
@@ -65889,6 +67474,30 @@
     "layer": "-1",
     "tunnel": "yes",
     "width": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 1489562932,
+  "bounds": {
+    "minlat": 44.4521479,
+    "minlon": 26.0469426,
+    "maxlat": 44.4522002,
+    "maxlon": 26.0470303
+  },
+  "nodes": [
+    13653176866,
+    13653176865,
+    13653176872
+  ],
+  "geometry": [
+    { "lat": 44.4522002, "lon": 26.0470303 },
+    { "lat": 44.4521479, "lon": 26.0469528 },
+    { "lat": 44.4521556, "lon": 26.0469426 }
+  ],
+  "tags": {
+    "barrier": "wall",
+    "material": "mixed"
   }
 },
 {
@@ -65917,6 +67526,32 @@
     "surface": "asphalt",
     "tunnel": "yes",
     "width": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 1489562934,
+  "bounds": {
+    "minlat": 44.4520897,
+    "minlon": 26.0470185,
+    "maxlat": 44.4521493,
+    "maxlon": 26.0470959
+  },
+  "nodes": [
+    13653176856,
+    13653176870,
+    13653176873,
+    13653176871
+  ],
+  "geometry": [
+    { "lat": 44.4520897, "lon": 26.0470282 },
+    { "lat": 44.4520970, "lon": 26.0470185 },
+    { "lat": 44.4521234, "lon": 26.0470576 },
+    { "lat": 44.4521493, "lon": 26.0470959 }
+  ],
+  "tags": {
+    "barrier": "wall",
+    "material": "mixed"
   }
 },
 {
@@ -78045,6 +79680,78 @@
   ],
   "tags": {
     "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1587161589,
+  "bounds": {
+    "minlat": 44.4513187,
+    "minlon": 26.0462212,
+    "maxlat": 44.4523506,
+    "maxlon": 26.0477398
+  },
+  "nodes": [
+    14434877916,
+    14434877917,
+    14434877918,
+    14434877919,
+    14434877916
+  ],
+  "geometry": [
+    { "lat": 44.4513726, "lon": 26.0462212 },
+    { "lat": 44.4513187, "lon": 26.0462927 },
+    { "lat": 44.4522964, "lon": 26.0477398 },
+    { "lat": 44.4523506, "lon": 26.0476679 },
+    { "lat": 44.4513726, "lon": 26.0462212 }
+  ],
+  "tags": {
+    "area": "yes",
+    "bench": "yes",
+    "bin": "yes",
+    "layer": "-3",
+    "lit": "yes",
+    "location": "underground",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "1;2",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1587202192,
+  "bounds": {
+    "minlat": 44.4512423,
+    "minlon": 26.0463595,
+    "maxlat": 44.4522467,
+    "maxlon": 26.0478480
+  },
+  "nodes": [
+    14435115860,
+    14435115861,
+    14435115862,
+    14435115863,
+    14435115860
+  ],
+  "geometry": [
+    { "lat": 44.4512661, "lon": 26.0463595 },
+    { "lat": 44.4512423, "lon": 26.0463909 },
+    { "lat": 44.4522221, "lon": 26.0478480 },
+    { "lat": 44.4522467, "lon": 26.0478155 },
+    { "lat": 44.4512661, "lon": 26.0463595 }
+  ],
+  "tags": {
+    "area": "yes",
+    "bin": "yes",
+    "layer": "-3",
+    "lit": "yes",
+    "location": "underground",
+    "public_transport": "platform",
+    "railway": "platform",
+    "subway": "yes",
+    "wheelchair": "no"
   }
 },
 {

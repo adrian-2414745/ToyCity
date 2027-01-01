@@ -377,6 +377,7 @@ def main() -> None:
     scene.cycles.samples = 4
     for name, color, roughness, scale in (
         ("roads", (0.075, 0.073, 0.07), 0.82, 29.0),
+        ("road_markings", (0.72, 0.72, 0.69), 0.6, 7.0),
         ("footways", (0.36, 0.34, 0.31), 0.69, 21.0),
         ("curbs", (0.46, 0.44, 0.40), 0.73, 24.0),
         ("roofs", (0.1, 0.1, 0.1), 0.9, 25.0),
@@ -386,7 +387,7 @@ def main() -> None:
     bake_atlas("facade_bloc", BLOC)
     bake_atlas("facade_other", OTHER)
     bpy.ops.import_scene.gltf(filepath=str(OUT / "world.raw.glb"), import_pack_images=True)
-    for name in ("roads", "footways", "curbs", "roofs", "facade_bloc", "facade_other"):
+    for name in ("roads", "road_markings", "footways", "curbs", "roofs", "facade_bloc", "facade_other"):
         material = bpy.data.materials.get(name)
         if material is not None:
             apply_maps(material, name)

@@ -15,7 +15,7 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 | Sky and clouds | Done; `SkyMesh` (three 0.188) following the camera, sun at the DirectionalLight offset (40, 80, 30), coverage 0.4, cloud scale 0.0003, output × 0.4; hidden in the minimap. +1 draw call, +12 triangles; ~0.05 ms per frame at 1280 × 800 (synchronous renders, hidden T3 tab). rayleigh 2.5, mieCoefficient 0.002 after user feedback | | 1853329 |
 | Building-type dictionary and photo-referenced materials | Not started; after minimap. Photos as reference only, generated textures; types like bloc 4L type 1, supermarket; generic signage, no logos | | |
 | Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | | |
-| Road lines and zebras | Next | `2027-01-01-details-survey/survey.md` | |
+| Road lines and zebras | Done; user checked. `pipeline/src/markings.ts`, one mesh `road_markings` (6,702 triangles), Blender-baked white paint (albedo noise, roughness 0.6), no shadow, no collision. Centre lines on two-way non-service roads with ≥ 2 lanes (missing `lanes` = 2), solid on primary, else dashed 3 m / 6 m; lane lines from `lanes`, `oneway`, `lanes:forward/backward`; skip `lane_markings=no` (15 ways). Lines 0.15 m, zebra bars 0.5 m / gap 0.5 m × 4 m across the carriageway (design values, RO SR 1848-7 not checked). Lines clipped to grade asphalt, cut by other roads' footprints + 1 m, zebras + 1 m and low decks; none on decks. 96 of 97 crossings (302968108 is in a median, not on a road). Painted: centre solid 126 m, dashed 4,081 m, lane 3,387 m, 583 bars (1,159 m²). Main pass 68 → 69 draw calls, +6,702 triangles; +1 in the minimap render. Markings at y 0.04 m (roadY + 0.02) | `2027-01-01-details-survey/survey.md` | |
 | Grass | Not started | | |
 | Trees and hedges | Not started | | |
 | Pass 4: landscape | Split into the rows above; remaining: playgrounds, pitch details, embankment. Survey done. Trees, bushes, hedges and plants procedurally generated offline (Blender or own generator), instanced | | |
@@ -93,6 +93,12 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 - Trees: Meta/WRI canopy peaks (~5,800), Sapling (Blender) tuned to 3-6k triangles, own textures; black locust, tree-of-heaven, poplar, linden × 2 variants, plus trimmed hedges; billboards beyond 80 m.
 - Road signs: own drawn faces.
 - Street furniture placement, parked cars, prop model source: decide later.
+
+## Snapshot refresh (road lines step)
+
+- Fetch adds furniture, signals, barriers, bus stops/platforms, nature and parking filters; `OVERPASS_URL` overrides the endpoint (overpass-api.de refused TLS; used `https://overpass.private.coffee/api/interpreter`).
+- 2,466 elements (was 2,374): all 2,374 old elements unchanged, +92 new: nodes traffic_signals 6, give_way 4, bus_stop+platform 13, bench 12, waste_basket 4, street_lamp 3 (1 also man_made=mast), traffic_calming=bump 3, gate 12, lift_gate 6, block 1, bollard 1, amenity=parking 1; ways public_transport=platform 8, barrier=fence 11 (3 on schools, 1 dog park), wall 6, retaining_wall 1. 0 natural=tree/tree_row/wood/scrub/grassland, 0 `parking:*`, 0 traffic_sign, 0 stop.
+- Generate stats identical before and after the refresh.
 
 ## Open
 

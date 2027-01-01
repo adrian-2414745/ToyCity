@@ -11,6 +11,7 @@ import { bottom, clipToRect, left, MeshBuilder, op, polygonPaths, right, shapePa
 import type { Shape } from './geometry';
 import { buildRoads } from './roads';
 import { buildFence } from './fence';
+import { buildMarkings } from './markings';
 import { centre, unproject } from './project';
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -30,6 +31,8 @@ const roads = buildRoads(lines, points, polygons.filter((p) => p.tags.amenity ==
     .flatMap(polygonPaths)]);
 const asphaltShapes = roads.geometry.filter(({ name }) => name === 'roads' || name === 'parking' || name === 'cycleways')
   .flatMap(({ shapes }) => shapePaths(shapes));
+const markings = buildMarkings(lines, points,
+  shapePaths(roads.geometry.find(({ name }) => name === 'roads')?.shapes ?? []), roads.bridges.low);
 const buildings = buildBuildings(polygons, points, roads.centre, asphaltShapes);
 const fence = buildFence(waterShapes, roads.widthPaths);
 
@@ -59,6 +62,7 @@ const categories: [string, MeshBuilder, [number, number, number], string?][] = [
   ['facade_other', buildings.other, [1, 1, 1]],
   ['roofs', buildings.roofs, [1, 1, 1]],
   ['roads', roads.asphalt, [0.25, 0.25, 0.27]],
+  ['road_markings', markings.mesh, [0.85, 0.85, 0.82]],
   ['footways', roads.concrete, [0.7, 0.65, 0.55]],
   ['curbs', roads.faces, [0.55, 0.54, 0.51]],
   ['bridges', roads.bridges.sides, [0.55, 0.54, 0.51], 'curbs'],
@@ -81,7 +85,7 @@ for (const [name, m, color, materialName = name] of categories) {
     doc.createMaterial(materialName).setBaseColorFactor([...color, 1]).setRoughnessFactor(1).setMetallicFactor(0);
   materials.set(materialName, material);
   const prim = doc.createPrimitive().setAttribute('POSITION', position).setAttribute('NORMAL', normal).setMaterial(material);
-  if (['roads', 'footways', 'curbs', ...building].includes(materialName)) {
+  if (['roads', 'road_markings', 'footways', 'curbs', ...building].includes(materialName)) {
     prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(m.uv)).setBuffer(buffer));
   }
   if (building.includes(name)) {
@@ -127,7 +131,7 @@ const multiPolygon = (shapes: Shape[]) => ({
   )),
 });
 const features = [
-  ...roads.geometry.map(({ name, shapes }) => ({ type: 'Feature', properties: { surface: name }, geometry: multiPolygon(shapes) })),
+  ...[...roads.geometry, { name: 'road-markings', shapes: markings.shapes }].map(({ name, shapes }) => ({ type: 'Feature', properties: { surface: name }, geometry: multiPolygon(shapes) })),
   ...buildings.features.map(({ tags, id, height, levels, tint, shapes }) => ({
     type: 'Feature',
     properties: { osm: id, building: tags.building, man_made: tags.man_made, height, levels, tint },
@@ -150,5 +154,6 @@ console.log(`start: [${String(start[0])}, ${String(start[1])}]`);
 console.log(`buildings ${JSON.stringify(buildings.stats)}`);
 console.log(`bridges ${JSON.stringify(roads.bridges.stats)}`);
 console.log(`fence ${JSON.stringify(fence.stats)}`);
+console.log(`markings ${JSON.stringify(markings.stats)}`);
 console.log(`collision triangles ${JSON.stringify([ground, roads.asphalt, roads.concrete, blocking].map(({ positions }) => positions.length / 9))}`);
 console.log(`wrote ${out}`);

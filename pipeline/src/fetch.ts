@@ -14,12 +14,20 @@ const filters = [
   '["landuse"]',
   '["amenity"="parking"]',
   '["leisure"~"^(park|pitch|playground|garden)$"]',
+  '["natural"~"^(tree|tree_row|wood|scrub|grassland)$"]',
+  '["barrier"]',
+  '["public_transport"="platform"]',
+  '[~"^parking:"~"."]',
 ];
 const wayFilters = ['["man_made"~"^(water_tower|chimney|storage_tank)$"]'];
-const nodeFilters = ['["highway"="crossing"]', '["kerb"]', '["barrier"="kerb"]', '["entrance"]'];
+const nodeFilters = [
+  '["highway"~"^(crossing|street_lamp|traffic_signals|stop|give_way|bus_stop)$"]', '["kerb"]', '["barrier"]', '["entrance"]',
+  '["amenity"~"^(bench|waste_basket|parking)$"]', '["man_made"="street_lamp"]', '["traffic_sign"]', '["traffic_calming"]',
+  '["public_transport"="platform"]', '["natural"~"^(tree|scrub|grassland)$"]',
+];
 const query = `[out:json][timeout:120];(${filters.map((f) => `way${f}(${b});relation${f}(${b});`).join('')}${wayFilters.map((f) => `way${f}(${b});`).join('')}${nodeFilters.map((f) => `node${f}(${b});`).join('')});out geom;`;
 
-const res = await fetch('https://overpass-api.de/api/interpreter', {
+const res = await fetch(process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter', {
   method: 'POST',
   headers: { 'User-Agent': 'ToyCity-pipeline/0.1', 'Content-Type': 'application/x-www-form-urlencoded' },
   body: new URLSearchParams({ data: query }).toString(),
@@ -36,14 +44,16 @@ const add = (k: string): void => {
 };
 for (const e of data.elements) {
   const t = e.tags ?? {};
-  for (const key of ['building', 'building:part', 'highway', 'water', 'landuse', 'leisure', 'kerb', 'barrier', 'entrance', 'man_made']) {
+  add(e.type);
+  for (const key of ['building', 'building:part', 'highway', 'water', 'landuse', 'leisure', 'kerb', 'barrier', 'entrance', 'man_made',
+    'natural', 'amenity', 'public_transport', 'traffic_sign', 'traffic_calming']) {
     const v = t[key];
     if (v !== undefined) {
       add(key);
       add(`${key}=${v}`);
     }
   }
-  if (t.natural === 'water') add('natural=water');
+  if (Object.keys(t).some((k) => k.startsWith('parking:'))) add('parking:*');
 }
 console.log(`elements: ${String(data.elements.length)} -> ${out}`);
 for (const [k, n] of [...counts].sort((a, c) => a[0].localeCompare(c[0]))) console.log(`${k}: ${String(n)}`);

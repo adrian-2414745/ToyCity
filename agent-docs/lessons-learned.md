@@ -31,3 +31,5 @@
 - In a Vite dev page, `import('/src/car.ts')` from preview_evaluate can load a second module instance when the page imported it with `?t=` after an edit -> import the exact URL from performance.getEntriesByType('resource')
 - Sapling Tree Gen is a Blender 5.2 extension, so importing it from `sys.path` fails -> install with `blender --command extension install-file` under a scratch `BLENDER_USER_RESOURCES`, then enable `bl_ext.user_default.sapling_tree_gen`
 - ez-tree fails at import in Node (needs `document`) -> stub `globalThis.document.createElementNS` and import the ES build
+- Road markings 5 mm above the asphalt were hidden: 16-bit meshopt quantization moved grade asphalt from y 0.02 to 0.0333 (per-mesh grid, ~3 cm steps) while the flat markings mesh kept 0.025 -> put markings at roadY + 0.02 and check decoded vertex y of both meshes in the browser
+- overpass-api.de refused TLS from this machine (ECONNRESET) -> run fetch with OVERPASS_URL=https://overpass.private.coffee/api/interpreter; retry after a 504 'too busy'
