@@ -1,0 +1,25 @@
+{
+  "name": "pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "tsx src/fetch.ts",
+    "generate": "tsx src/generate.ts",
+    "optimize": "node -e \"fs.mkdirSync('../game/public',{recursive:true})\" && gltf-transform optimize out/world.raw.glb ../game/public/world.glb --compress meshopt --texture-compress false --join-named false --palette false",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "clipper2-ts": "3.0.1",
+    "earcut": "3.3.0",
+    "proj4": "2.23.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.18"
+  }
+}

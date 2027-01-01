@@ -20,7 +20,7 @@ Date: 2027-01-01. Merged from `terrain-imagery-gov.md` and `buildings-osm-models
 | Land use, water, parks, pitches | OSM | ODbL | |
 | Terrain | Flat plane | n/a | |
 | Textures | Generated | n/a | Orthophoto/Street View/Mapillary/Commons as visual reference only. |
-| Props, car | Kenney (CC0) | CC0 | Poly Haven CC0 for hero props. |
+| Props, car | Poly Haven (CC0) | CC0 | Realistic look; Kenney only as stylised fallback. |
 | Projection | Local ENU at centre, metres, Y up | n/a | |
 | Attribution | "© OpenStreetMap contributors" | | |
 

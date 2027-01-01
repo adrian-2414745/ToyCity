@@ -1,0 +1,8 @@
+- `pnpm fetch` is a built-in pnpm command and ignores the package.json script -> run it as `pnpm run fetch` (root script uses `pnpm --filter pipeline run fetch`)
+- `obj instanceof Mesh` from three/webgpu narrows to `Mesh<any>` and fails typed lint (no-unsafe-argument) -> use an `obj is Mesh` type-guard function
+- `gltf-transform optimize` fails with ENOENT when the output folder is missing -> optimize script creates `game/public` first
+- `gltf-transform optimize` defaults (`--join-named`, `--palette`) merge all category meshes into one mesh with a palette material -> pass `--join-named false --palette false`
+- `gltf-transform optimize` adds KHR_mesh_quantization, so mesh nodes carry translation/scale -> apply the node world matrix when reading vertex positions (e.g. for the Rapier trimesh)
+- Rapier 0.21 (compat) KinematicCharacterController lets a cuboid sink into a flat ground cuboid when the move has a downward part (gravity/snap), and passes through walls on angled or sliding approaches; castShape is also occasionally wrong -> keep the car at a fixed ride height and move it in 5 cm chunks checked with world.intersectionWithShape (shape inflated by a 1 cm margin), sliding by trying the move rotated +-0.3..1.5 rad; use the same check before applying a turn
+- Fixed 60 Hz physics rendered at a higher refresh rate judders -> interpolate the rendered pose between the last two physics steps with acc / STEP
+- Hidden T3 preview tabs throttle requestAnimationFrame, so timed key-hold tests under-drive the game loop -> test movement by calling car.step + world.step synchronously in preview_evaluate

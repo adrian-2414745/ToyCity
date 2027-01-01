@@ -1,0 +1,4 @@
+node_modules/
+dist/
+pipeline/out/
+game/public/world.glb
