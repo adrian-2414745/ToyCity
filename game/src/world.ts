@@ -14,8 +14,7 @@ export interface LoadedWorld {
   support: Set<number>;
 }
 
-const SHADOW_CASTERS = new Set(['facade_bloc', 'facade_other', 'roofs']);
-const FACADES = new Set(['facade_bloc', 'facade_other']);
+const SHADOW_CASTERS = ['facade_', 'roofs', 'bridges'];
 
 function isMesh(obj: Object3D): obj is Mesh {
   return obj instanceof Mesh;
@@ -65,9 +64,9 @@ export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World
   root.traverse((obj) => {
     if (!isMesh(obj)) return;
     obj.receiveShadow = true;
-    obj.castShadow = SHADOW_CASTERS.has(obj.name);
+    obj.castShadow = SHADOW_CASTERS.some((prefix) => obj.name.startsWith(prefix));
     const material = obj.material;
-    if (FACADES.has(obj.name) && !Array.isArray(material) && isStandard(material)) {
+    if (obj.name.startsWith('facade_') && !Array.isArray(material) && isStandard(material)) {
       for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
         if (texture) texture.anisotropy = anisotropy;
       }

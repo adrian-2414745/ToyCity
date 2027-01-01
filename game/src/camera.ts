@@ -8,7 +8,7 @@ const desired = new Vector3();
 const target = new Vector3();
 
 export function createCamera(): PerspectiveCamera {
-  return new PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 2000);
+  return new PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 3000);
 }
 
 export function updateCamera(camera: PerspectiveCamera, carPos: Vector3, yaw: number, dt: number, snap = false): void {

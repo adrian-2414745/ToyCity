@@ -1,6 +1,6 @@
 import proj4 from 'proj4';
 
-export const bbox = { south: 44.450489, west: 26.031813, north: 44.459473, east: 26.044399 };
+export const bbox = { south: 44.445989, west: 26.025531, north: 44.463973, east: 26.050681 };
 export const centre = { lat: 44.454981, lon: 26.038106 };
 
 const tmerc = `+proj=tmerc +lat_0=${String(centre.lat)} +lon_0=${String(centre.lon)} +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs`;

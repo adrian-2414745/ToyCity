@@ -2,7 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Scene } from 'three/webgpu';
 
 const SIZE = { x: 0.45, y: 0.15, z: 0.25 };
-const SPEEDS = [3, 5, 7, 9, 11, 13];
+const SPEEDS = [2, 4, 6, 8, 10, 12, 14, 20, 25, 30];
 const RIDE_HEIGHT = 0.222;
 const WHEELBASE = 0.42;
 const MAX_STEER = 0.45;
@@ -94,7 +94,7 @@ export class Car {
     this.forward.set(1, 0, 0).applyQuaternion(this.previousRotation);
     const speed = this.forward.dot(this.body.linvel());
     const direction = Number(down('KeyW')) - Number(down('KeyS'));
-    const limit = direction < 0 ? 3 : (SPEEDS[gear - 1] ?? 3);
+    const limit = direction < 0 ? 3 : (SPEEDS[gear - 1] ?? 2);
     const brake = direction !== 0 && (speed * direction < -0.1 || speed * direction > limit + 0.1);
     const force = !brake && speed * direction < limit ? direction * 4 : 0;
     const steer = Number(down('KeyA')) - Number(down('KeyD'));

@@ -2,14 +2,26 @@ import { ClipType, EndType, JoinType, inflatePathsD, rectClipLinesD } from 'clip
 import type { PathD, PathsD, PointD } from 'clipper2-ts';
 import { clipToRect, MeshBuilder, op, rect, rectPath, shapePaths } from './geometry';
 import type { Shape } from './geometry';
-import type { Line, OverpassNode } from './osm';
+import type { Line, OverpassNode, Tags } from './osm';
 import { project } from './project';
+import { buildBridges, isElevated } from './bridges';
 
 const widths: Record<string, number> = {
   primary: 7, secondary: 7, tertiary: 7, residential: 6, unclassified: 6, living_street: 6, service: 4,
 };
 const walk = new Set(['footway', 'path', 'pedestrian', 'steps']);
+const sidewalkTypes = new Set(['primary', 'secondary', 'tertiary', 'residential']);
+const wideSidewalk = new Set(['primary', 'secondary', 'tertiary']);
 const roadY = 0.02;
+const roadType = (tags: Tags): string => (tags.highway ?? '').replace(/_link$/, '');
+const isRoad = (tags: Tags): boolean => widths[roadType(tags)] !== undefined;
+
+function halfWidth(tags: Tags): number | undefined {
+  const standard = widths[roadType(tags)];
+  if (standard === undefined) return walk.has(tags.highway ?? '') || tags.highway === 'cycleway' ? 1 : undefined;
+  const lanes = Number(tags.lanes);
+  return (lanes === 1 ? 4 : lanes > 1 ? lanes * 3 : standard) / 2;
+}
 const buffer = (path: PathD, width: number): PathsD =>
   inflatePathsD([path], width, JoinType.Round, EndType.Round);
 const difference = (subject: PathsD, clip: PathsD): Shape[] => op(ClipType.Difference, subject, clip);
@@ -73,24 +85,23 @@ export function buildRoads(lines: Line[], nodes: OverpassNode[], parking: PathsD
   const crossingNodes = new Map(nodes.filter((node) => node.tags?.highway === 'crossing').map((node) => [node.id, node]));
   const mappedWalks = lines.filter((line) => line.tags.footway === 'sidewalk').flatMap((line) => buffer(pathOf(line), 1));
   const mappedCoverage = lines.filter((line) => line.tags.footway === 'sidewalk').flatMap((line) => buffer(pathOf(line), 2));
+  const bridges = buildBridges(lines, halfWidth, isRoad, roadY, asphalt, concrete);
   for (const line of lines) {
     const tags = line.tags;
-    const type = (tags.highway ?? '').replace(/_link$/, '');
-    const standard = widths[type];
-    if (standard === undefined || Number(tags.layer ?? 0) < 0) continue;
+    const type = roadType(tags);
+    const half = halfWidth(tags);
+    if (!isRoad(tags) || half === undefined || Number(tags.layer ?? 0) < 0 || isElevated(tags)) continue;
     const path = pathOf(line);
-    const lanes = Number(tags.lanes);
-    const half = (lanes === 1 ? 4 : lanes > 1 ? lanes * 3 : standard) / 2;
     roadPaths.push(...buffer(path, half));
     centre.push(...rectClipLinesD(rect, path));
     if (tags.service === 'parking_aisle') parking.push(...buffer(path, half + 2.5));
-    const sidewalkWidth = type === 'tertiary' ? 2 : 1.5;
+    const sidewalkWidth = wideSidewalk.has(type) ? 2 : 1.5;
     const taggedHeight = Number(tags['kerb:height']);
     const height = taggedHeight > 0 ? taggedHeight : sidewalkWidth === 2 ? 0.15 : 0.12;
     const existing = bands.get(height) ?? [];
     for (const side of ['left', 'right']) {
       const explicit = tags[`sidewalk:${side}`] ?? tags['sidewalk:both'] ?? tags.sidewalk;
-      const enabled = explicit === undefined ? type === 'tertiary' || type === 'residential' :
+      const enabled = explicit === undefined ? sidewalkTypes.has(type) :
         explicit === 'both' || explicit === 'yes' || explicit === side;
       if (!enabled) continue;
       const sign = side === 'left' ? 1 : -1;
@@ -136,7 +147,7 @@ export function buildRoads(lines: Line[], nodes: OverpassNode[], parking: PathsD
     bands.set(height, existing);
   }
 
-  const tunnel = lines.find((line) => line.tags.tunnel === 'yes' && line.tags.highway === 'footway');
+  const tunnel = lines.find((line) => line.id === 'w1083024658');
   const approaches = new Set<string>();
   const cuts: PathsD = [];
   const tunnelPath = tunnel ? pathOf(tunnel) : [];
@@ -192,7 +203,7 @@ export function buildRoads(lines: Line[], nodes: OverpassNode[], parking: PathsD
   for (const [height, paths] of [...bands].sort(([a], [b]) => b - a)) {
     const mapped = height === 0.12 ? mappedWalks : [];
     const band = difference(shapePaths(clipToRect([...shapePaths(difference(paths, mappedCoverage)), ...mapped])),
-      [...road, ...obstacles, ...covered, ...cuts]);
+      [...road, ...obstacles, ...covered, ...cuts, ...bridges.low]);
     const original = shapePaths(band);
     covered = [...covered, ...original];
     sidewalks.push(...band);
@@ -242,11 +253,11 @@ export function buildRoads(lines: Line[], nodes: OverpassNode[], parking: PathsD
   }
 
   const aprons = difference(shapePaths(clipToRect(parking)), [...obstacles, ...covered, ...cuts]);
-  const cyclePaths = lines.filter((line) => line.tags.highway === 'cycleway').flatMap((line) => buffer(pathOf(line), 1));
+  const cyclePaths = lines.filter((line) => line.tags.highway === 'cycleway' && !isElevated(line.tags)).flatMap((line) => buffer(pathOf(line), 1));
   const cycles = difference(shapePaths(clipToRect(cyclePaths)), [...road, ...covered, ...cuts, ...shapePaths(aprons)]);
   const paved = clipToRect([...road, ...shapePaths(aprons), ...shapePaths(cycles)]);
   for (const shape of paved) asphalt.flat(shape, roadY);
-  const paths = lines.filter((line) => walk.has(line.tags.highway ?? '') && line !== tunnel &&
+  const paths = lines.filter((line) => walk.has(line.tags.highway ?? '') && line !== tunnel && !isElevated(line.tags) &&
     !approaches.has(line.id) && line.tags.footway !== 'sidewalk').flatMap((line) => buffer(pathOf(line), 1));
   const footways = difference(shapePaths(clipToRect(paths)), [...shapePaths(paved), ...covered, ...cuts, ...obstacles]);
   for (const shape of footways) concrete.flat(shape, 0.03);
@@ -254,8 +265,10 @@ export function buildRoads(lines: Line[], nodes: OverpassNode[], parking: PathsD
   geometry.push(
     { name: 'roads', shapes: asphaltRoad }, { name: 'parking', shapes: aprons },
     { name: 'cycleways', shapes: cycles }, { name: 'sidewalks', shapes: sidewalks }, { name: 'footways', shapes: footways },
-    { name: 'crossing-ramps', shapes: crossingRamps },
+    { name: 'crossing-ramps', shapes: crossingRamps }, { name: 'bridges', shapes: clipToRect(bridges.footprint) },
     { name: 'crossing-ways', shapes: clipToRect(crossingWays.flatMap((line) => buffer(pathOf(line), 1))) },
   );
-  return { asphalt, concrete, faces, ground, geometry, centre };
+  const widthPaths = lines.filter((line) => halfWidth(line.tags) !== undefined)
+    .map((line) => ({ path: pathOf(line), half: halfWidth(line.tags) ?? 0 }));
+  return { asphalt, concrete, faces, ground, geometry, centre, bridges, widthPaths };
 }

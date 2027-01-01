@@ -1,6 +1,6 @@
 # ToyCity
 
-Realistic three.js (WebGPU) world of 1 km² in Crângași, Bucharest, built offline from OSM. The player drives an RC car. pnpm workspace: `pipeline/` (OSM → glb), `game/` (Vite, three.js, Rapier).
+Realistic three.js (WebGPU) world of 2 × 2 km in Crângași, Bucharest, built offline from OSM. The player drives an RC car. pnpm workspace: `pipeline/` (OSM → glb), `game/` (Vite, three.js, Rapier).
 
 ## Always
 

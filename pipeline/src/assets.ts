@@ -19,9 +19,10 @@ if (process.argv[2] === 'bake') {
   run('ktx', ['--version']);
   run(process.execPath, [cli, 'uastc', 'out/world.baked.glb', 'out/world.normals.glb', '--slots', 'normalTexture', '--jobs', '2']);
   run(process.execPath, [cli, 'etc1s', 'out/world.normals.glb', 'out/world.ktx2.glb', '--jobs', '2']);
-  run(process.execPath, [cli, 'optimize', 'out/world.ktx2.glb', 'out/world.optimized.glb',
-    '--compress', 'meshopt', '--texture-compress', 'false', '--join-named', 'false',
+  run(process.execPath, [cli, 'optimize', 'out/world.ktx2.glb', 'out/world.merged.glb',
+    '--compress', 'false', '--texture-compress', 'false', '--join-named', 'false',
     '--palette', 'false', '--simplify', 'false', '--prune-attributes', 'false']);
+  run(process.execPath, [cli, 'meshopt', 'out/world.merged.glb', 'out/world.optimized.glb', '--quantize-position', '16']);
   mkdirSync('../game/public/basis', { recursive: true });
   for (const file of ['basis_transcoder.js', 'basis_transcoder.wasm']) {
     copyFileSync(`../game/node_modules/three/examples/jsm/libs/basis/${file}`, `../game/public/basis/${file}`);

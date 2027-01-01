@@ -8,9 +8,14 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 | Environment check | Done | `2027-01-01-3d-data-sources/env-check.md` | 11ff507 |
 | Pass 1: massing | Done | `2027-01-01-pass-1/spec.md` | 11ff507 |
 | Pass 2: road network | Done | `2027-01-01-pass-2/spec.md` | 83219eb |
-| Pass 3: buildings | Implemented; street-view check by user pending; car checks skipped | `2027-01-01-pass-3/spec.md` | |
+| Pass 3: buildings | Implemented; street-view check by user pending; car checks skipped | `2027-01-01-pass-3/spec.md` | 90757f2 |
+| Area extension to 2 × 2 km | Done; user measured 100 fps, 10 ms frame time (2.44M triangles per frame) | `2027-01-01-area-extension/plan.md` | |
+| Minimap (100 × 100 m, bottom right; E/N metres, lat/lon, nearest building ID) | Not started; top-down ortho camera, no shadows, 10 Hz | | |
+| Sky and clouds | Not started; `SkyMesh` from three 0.188 addons has sun scattering and built-in animated clouds | | |
+| Building-type dictionary and photo-referenced materials | Not started; after minimap. Photos as reference only, generated textures; types like bloc 4L type 1, supermarket; generic signage, no logos | | |
+| Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | | |
 | Pass 4: landscape | Not started | | |
-| Pass 5: street furniture | Not started | | |
+| Pass 5: street furniture | Not started; includes parked cars placed randomly along streets (model source to pick: Poly Haven CC0, Poly Pizza CC0/CC-BY, Sketchfab per-model licence) | | |
 | Pass 6: small details | Not started | | |
 
 ## Deferred from pass 1
@@ -23,6 +28,7 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 
 - Car: Rapier raycast vehicle (dynamic chassis) replaces the kinematic box.
 - Materials: Blender PBR stage added now.
+- Car handling (after pass 2): arcade; pitch and roll locked, yaw rate from speed and steering, no lateral slip.
 - Curbs: 0.16 m wheels (0.08 m radius); 12 cm curbs climbable at speed, 15 cm curbs block.
 - Crossings: use the refreshed OSM snapshot. Generate beveled and flush profiles at the mapped sidewalk edges.
 
@@ -53,6 +59,23 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 - Facades viewed at 1 m on 5- and 11-level blocs and landmarks. 16 of 78 neighbouring apartment pairs (< 25 m) share a tint.
 - Car checks skipped (main session owns the car). Synchronous test (before the entrance-rule change): 109/109 step sets and 122/125 sampled walls stopped the car; 3 industrial-area runs stopped early, before the target wall.
 
+## Area extension decisions
+
+- Area: 2 × 2 km, same centre; extend now, before pass 4.
+- Budget: one glb as now, no tiles (estimated ~2.2M triangles per frame, over the 1.2M budget). Measure; if below 60 fps, report (no tiling added).
+- Detail: full everywhere, no reduced-detail fallback.
+- Lake: simple fence (posts and rails, ~1 m) along the water outline, with thin collision boxes.
+- Ciurel bridges: simple elevated decks now.
+
+## Area extension verification
+
+- Fetch: 2,374 elements; 1,432 buildings, 689 highway ways, 97 crossings, 86 entrances, 0 `building:part`. All 368 old elements unchanged.
+- `pnpm world`: generate 7 s, bake 47 s, optimize 14 s. `world.glb` 26.4 MB (16-bit positions), `collision.bin` 1.76 MB (ground 14, asphalt 11,703, concrete 14,053, blocking 46,906 triangles). `pnpm typecheck`, `pnpm lint`, strict pyright pass.
+- Generate: 1,430 buildings (bloc 978,980, other 157,688, roofs 42,090 triangles); 85 OSM + 319 rule entrances; 29,847 balconies; 160 towers. 18 elevated ways (max deck 12 m, lowest underside over a grade road 1.44 m). Fence 7.5 km, 2,816 posts, 25,840 triangles, 12 gaps at highway crossings. Start unchanged at [1.68, 2.06].
+- Chrome (hidden T3 tab): 19 draw calls and 2,437,158 triangles per frame at the old centre, the east bloc district and on Podul Ciurel (merged meshes are never culled). Frame time not measurable in a hidden tab; the user must check it.
+- Synchronous physics: 4 of 4 fence approaches stopped 0.3 m from the fence. Ramp 541818153 climbed from grade to 2.4 m; deck 746164612 held the car at 6.22 m. A grade run along 847854853 under deck 350827667 (underside 1.44 m) was unobstructed. Underpass 1083024658: car drove from the floor (−2.30 m) up both approaches. Primary crossing 302964404 traversed both sides; a primary 15 cm curb blocked at 5 m/s; a residential 12 cm curb climbed at 5 m/s.
+- Known: the lake footbridge 23605470 stays at grade (a grade footway joins its middle node). Grade road 77869486 runs beside ramp 541818153 and partly under its low side wall. Water shows shadow banding near the car (not checked against pass 3).
+
 ## Open
 
 - RC car model source not chosen.
@@ -60,3 +83,4 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 ## Later (FIFO: oldest first, add at the end)
 
 1. Facade table: real colour and style per bloc from Street View, overriding the way-ID hash (pass 3).
+2. Bridges: piers, railings, proper ramps and interchange detail for the Ciurel decks (area extension).

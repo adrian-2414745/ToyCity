@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Document, NodeIO } from '@gltf-transform/core';
+import type { Material } from '@gltf-transform/core';
 import { ClipType } from 'clipper2-ts';
 import type { PathsD } from 'clipper2-ts';
 import { convert } from './osm';
@@ -9,6 +10,7 @@ import { buildBuildings } from './buildings';
 import { bottom, clipToRect, left, MeshBuilder, op, polygonPaths, right, shapePaths, top } from './geometry';
 import type { Shape } from './geometry';
 import { buildRoads } from './roads';
+import { buildFence } from './fence';
 import { unproject } from './project';
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -29,6 +31,7 @@ const roads = buildRoads(lines, points, polygons.filter((p) => p.tags.amenity ==
 const asphaltShapes = roads.geometry.filter(({ name }) => name === 'roads' || name === 'parking' || name === 'cycleways')
   .flatMap(({ shapes }) => shapePaths(shapes));
 const buildings = buildBuildings(polygons, points, roads.centre, asphaltShapes);
+const fence = buildFence(waterShapes, roads.widthPaths);
 
 const flatMesh = (list: Shape[], y: number): MeshBuilder => {
   const m = new MeshBuilder();
@@ -50,7 +53,7 @@ for (const path of roads.centre) {
   }
 }
 
-const categories: [string, MeshBuilder, [number, number, number]][] = [
+const categories: [string, MeshBuilder, [number, number, number], string?][] = [
   ['ground', ground, [0.55, 0.55, 0.5]],
   ['facade_bloc', buildings.bloc, [1, 1, 1]],
   ['facade_other', buildings.other, [1, 1, 1]],
@@ -58,6 +61,8 @@ const categories: [string, MeshBuilder, [number, number, number]][] = [
   ['roads', roads.asphalt, [0.25, 0.25, 0.27]],
   ['footways', roads.concrete, [0.7, 0.65, 0.55]],
   ['curbs', roads.faces, [0.55, 0.54, 0.51]],
+  ['bridges', roads.bridges.sides, [0.55, 0.54, 0.51], 'curbs'],
+  ['fence', fence.mesh, [0.1, 0.16, 0.12]],
   ['water', flatMesh(waterShapes, 0.01), [0.25, 0.45, 0.7]],
   ['parks', flatMesh(parkShapes, 0.01), [0.35, 0.6, 0.3]],
   ['pitches', flatMesh(pitchShapes, 0.01), [0.45, 0.7, 0.4]],
@@ -67,13 +72,16 @@ const building = ['facade_bloc', 'facade_other', 'roofs'];
 const doc = new Document();
 const buffer = doc.createBuffer();
 const scene = doc.createScene('world').setExtras({ start });
-for (const [name, m, color] of categories) {
+const materials = new Map<string, Material>();
+for (const [name, m, color, materialName = name] of categories) {
   if (m.positions.length === 0) continue;
   const position = doc.createAccessor().setType('VEC3').setArray(new Float32Array(m.positions)).setBuffer(buffer);
   const normal = doc.createAccessor().setType('VEC3').setArray(new Float32Array(m.normals)).setBuffer(buffer);
-  const material = doc.createMaterial(name).setBaseColorFactor([...color, 1]).setRoughnessFactor(1).setMetallicFactor(0);
+  const material = materials.get(materialName) ??
+    doc.createMaterial(materialName).setBaseColorFactor([...color, 1]).setRoughnessFactor(1).setMetallicFactor(0);
+  materials.set(materialName, material);
   const prim = doc.createPrimitive().setAttribute('POSITION', position).setAttribute('NORMAL', normal).setMaterial(material);
-  if (['roads', 'footways', 'curbs', ...building].includes(name)) {
+  if (['roads', 'footways', 'curbs', ...building].includes(materialName)) {
     prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(m.uv)).setBuffer(buffer));
   }
   if (building.includes(name)) {
@@ -88,7 +96,8 @@ doc.getRoot().setDefaultScene(scene);
 await mkdir(fileURLToPath(new URL('../out/', import.meta.url)), { recursive: true });
 const out = fileURLToPath(new URL('../out/world.raw.glb', import.meta.url));
 await new NodeIO().write(out, doc);
-const blocking = { positions: [...roads.faces.positions, ...buildings.collision.positions] };
+const blocking = { positions: [...roads.faces.positions, ...roads.bridges.blocking.positions, ...buildings.collision.positions,
+  ...fence.collision.positions] };
 const collision = [ground, roads.asphalt, roads.concrete, blocking].map(({ positions }) => {
   const vertices: number[] = [];
   const indices: number[] = [];
@@ -131,4 +140,7 @@ await writeFile(root('pipeline/out/world.geometry.geojson'), JSON.stringify({
 console.log(`ground: ${(right - left).toFixed(1)} x ${(top - bottom).toFixed(1)} m`);
 console.log(`start: [${String(start[0])}, ${String(start[1])}]`);
 console.log(`buildings ${JSON.stringify(buildings.stats)}`);
+console.log(`bridges ${JSON.stringify(roads.bridges.stats)}`);
+console.log(`fence ${JSON.stringify(fence.stats)}`);
+console.log(`collision triangles ${JSON.stringify([ground, roads.asphalt, roads.concrete, blocking].map(({ positions }) => positions.length / 9))}`);
 console.log(`wrote ${out}`);
