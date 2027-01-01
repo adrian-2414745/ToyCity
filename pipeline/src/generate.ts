@@ -55,6 +55,7 @@ const grassShapes = op(ClipType.Difference, [rectPath], [
 ]);
 const grass = flatMesh(grassShapes, 0);
 grass.uv = grass.uv.map((v) => v / 4);
+roads.asphalt.uv = roads.asphalt.uv.map((v) => v / 2);
 const groundRender = flatMesh(op(ClipType.Difference, [rectPath], [...roads.cuts.map(positive), ...shapePaths(grassShapes)]), 0);
 const grassArea = grassShapes.reduce((sum, { outer, holes }) => sum + areaD(outer) + holes.reduce((h, ring) => h + areaD(ring), 0), 0);
 const ground = roads.ground;

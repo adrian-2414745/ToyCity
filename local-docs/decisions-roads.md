@@ -8,7 +8,7 @@ Road surfaces, sidewalks, curbs, crossings, parking, bridges, underpass, marking
 - Width: `lanes` × 3 m, 4 m for a tagged single lane; else by type: primary/secondary/tertiary 7 m, residential/unclassified/living_street 6 m, service 4 m, paths 2 m. OSM has almost no `width` tags.
 - Standalone cycleways are asphalt; `cycleway=shared_lane` uses the roadway.
 - Parking: mapped `amenity=parking` polygons; `service=parking_aisle` ways widened 2.5 m per side.
-- UVs in metres on all surfaces.
+- UVs in metres on all surfaces; road asphalt divides them by the scan tile size (2 m) in `generate.ts`.
 
 ## Sidewalks and curbs
 

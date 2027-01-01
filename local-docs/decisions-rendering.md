@@ -14,7 +14,7 @@
 - ACES tone mapping. Minimal post: AA + tone mapping.
 - Baked lighting and AO: not built. "Rendering realism" step (sky IBL, AO, shadows, tone mapping) not started.
 - Sky: three 0.188 `SkyMesh` following the camera, 2D clouds, sun at the directional light offset; output scaled × 0.4 (too bright for ACES at exposure 1). Volumetric clouds on the Later list.
-- Facade textures use anisotropic filtering (up to 8).
+- Anisotropic filtering (min(8, renderer max); max is 16 on the test GPU) on all maps (colour, normal, ORM) of facades and the ground-level materials seen at grazing angles: `roads`, `footways`, `curbs` (also bridge sides), `road_markings`, `grass`. `ground`, `water`, `pitches` have no textures.
 
 ## Camera and depth
 

@@ -48,3 +48,4 @@
 - Manual `renderer.render` from preview_evaluate after `setAnimationLoop(null)` sometimes showed a black canvas in the snapshot -> await one requestAnimationFrame before rendering, then snapshot
 - Vite missed a `sed -i` edit made right after `cp` on the same file (served main.ts lacked the new line) -> touch or re-save the file and check the served source with curl before testing
 - A frustum built from camera.projectionMatrix in WebGPURenderer needs `camera.coordinateSystem` (WebGPU, 2001); a helper PerspectiveCamera keeps WebGL (2000) until rendered -> pass the matching coordinate system to Frustum.setFromProjectionMatrix
+- main.ts keeps scene and camera module-local, so preview_evaluate cannot pose the camera for screenshots -> import three_webgpu.js from the URL in performance.getEntriesByType('resource') and wrap WebGPURenderer.prototype.render to capture scene/camera and set the pose before each render

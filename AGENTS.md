@@ -7,6 +7,7 @@ Realistic three.js (WebGPU) world of 2 × 2 km in Crângași, Bucharest, built o
 - Read `agent-docs/lessons-learned.md` before starting. Append non-obvious fixes as `- problem -> solution`.
 - Update `local-docs/progress.md` when a step changes status.
 - Start sub-agents through T3 Code delegation (`delegate_task`), any provider including Claude, so each gets its own thread the user can talk to. No built-in subagents.
+- Before starting an agent, reuse the system's thread from `local-docs/agents.md`.
 
 ## Read when needed
 

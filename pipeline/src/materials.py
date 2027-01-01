@@ -11,6 +11,8 @@ from bpy.types import (
 )
 
 OUT = Path("out").resolve()
+SCANS = Path("../assets/textures/polyhaven").resolve()
+SCAN_MAPS = {"roads": "asphalt_pit_lane"}
 SIZE = 1024
 COLUMN = 512
 Box = tuple[float, float, float, float, float, float, int]
@@ -59,8 +61,8 @@ def number(node: Node, socket: str | int, value: float) -> None:
     cast(NodeSocketFloat, socket_in(node, socket)).default_value = value
 
 
-def load_image(name: str, data: bool) -> Image:
-    image = bpy.data.images.load(str(OUT / f"{name}.png"))
+def load_image(path: Path, data: bool) -> Image:
+    image = bpy.data.images.load(str(path))
     if data:
         data_space(image)
     image.pack()
@@ -450,22 +452,31 @@ def bake_atlas(name: str, columns: tuple[list[Box], ...]) -> None:
     bpy.data.objects.remove(plane, do_unlink=True)
 
 
+def map_paths(name: str) -> tuple[Path, Path, Path]:
+    scan = SCAN_MAPS.get(name)
+    if scan is None:
+        return OUT / f"{name}_albedo.png", OUT / f"{name}_normal.png", OUT / f"{name}_orm.png"
+    folder = SCANS / scan
+    return folder / f"{scan}_diff_2k.jpg", folder / f"{scan}_nor_gl_2k.jpg", folder / f"{scan}_arm_2k.jpg"
+
+
 def apply_maps(material: Material, name: str) -> None:
+    albedo_path, normal_path, orm_path = map_paths(name)
     tree = shader_tree(material)
     tree.nodes.clear()
     output = tree.nodes.new("ShaderNodeOutputMaterial")
     shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
     connect(tree, socket_out(shader, 0), output, "Surface")
     albedo = cast(ShaderNodeTexImage, tree.nodes.new("ShaderNodeTexImage"))
-    albedo.image = load_image(f"{name}_albedo", False)
+    albedo.image = load_image(albedo_path, False)
     connect(tree, socket_out(albedo, "Color"), shader, "Base Color")
     normal = cast(ShaderNodeTexImage, tree.nodes.new("ShaderNodeTexImage"))
-    normal.image = load_image(f"{name}_normal", True)
+    normal.image = load_image(normal_path, True)
     normal_map = tree.nodes.new("ShaderNodeNormalMap")
     connect(tree, socket_out(normal, "Color"), normal_map, "Color")
     connect(tree, socket_out(normal_map, 0), shader, "Normal")
     orm = cast(ShaderNodeTexImage, tree.nodes.new("ShaderNodeTexImage"))
-    orm.image = load_image(f"{name}_orm", True)
+    orm.image = load_image(orm_path, True)
     separate = tree.nodes.new("ShaderNodeSeparateColor")
     connect(tree, socket_out(orm, "Color"), separate, "Color")
     connect(tree, socket_out(separate, "Green"), shader, "Roughness")
@@ -490,7 +501,6 @@ def main() -> None:
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 4
     for name, color, roughness, scale in (
-        ("roads", (0.075, 0.073, 0.07), 0.82, 29.0),
         ("road_markings", (0.72, 0.72, 0.69), 0.6, 7.0),
         ("footways", (0.36, 0.34, 0.31), 0.69, 21.0),
         ("curbs", (0.46, 0.44, 0.40), 0.73, 24.0),

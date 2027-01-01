@@ -26,6 +26,7 @@ Sources, licences, snapshot, attribution, exclusions. Research done 2027-01-01.
 
 - ODbL accepted: publish derived geometry (ODbL GeoJSON export) under ODbL, attribution in the app. Baked meshes and collision may count as a derived database. Game code and generated textures are not the database.
 - In-app attribution: "© OpenStreetMap contributors"; Meta/WRI canopy (CC BY 4.0).
+- Poly Haven (polyhaven.com), CC0, no attribution required; credited here: `asphalt_pit_lane` (roads), 2K jpg in `assets/textures/polyhaven/`.
 - Mapillary images and map features are CC BY-SA 4.0: attribution plus share-alike on derived placement data; keep out of baked textures.
 - Street View: browse manually as human reference only; do not store screenshots in the repo or assets.
 

@@ -16,7 +16,7 @@ Decisions: `decisions.md`. Performance: `performance-optimisations.md`. Commands
 | Road lines and zebras | Done; user checked | a195e6a |
 | Grass | Done; user checked, 100 fps / 10 ms | 5a9e2f4 |
 | Trees and hedges | Stage 1 done (canopy peaks, 8 Sapling variants, instancing, culling, trunk colliders). User fps check pending. Stage 2: billboards (only if < 60 fps), minimap trees. Stage 3: hedges | e90afe7, 4408345, 944de02 |
-| Poly Haven scanned materials (CC0) | Next | |
+| Poly Haven scanned materials (CC0) | Roads done (sidewalk scan reverted); user fps check pending | |
 | Building-type dictionary and photo-referenced materials | Not started | |
 | Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | |
 | Pass 4: landscape remainder (playgrounds, pitch details, embankment) | Not started | |
@@ -27,6 +27,7 @@ Decisions: `decisions.md`. Performance: `performance-optimisations.md`. Commands
 
 - Pass 3: user street-view check of blocs.
 - Trees: user fps check in a visible window.
+- Poly Haven roads: user fps check in a visible window.
 - Car: issues in `car-issues-for-latter.md`; hard 15 cm impacts can pitch or flip the chassis; crossing 6294122868 needs a ~0.4 m offset in the opening for reliable return trips.
 - RC car v1 kept in `assets/models/rc-car-v1/` (uses `MIN_VISUAL_SUSPENSION` 0.01).
 - Roads: lake footbridge 23605470 stays at grade; grade road 77869486 runs partly under the low side wall of ramp 541818153.
