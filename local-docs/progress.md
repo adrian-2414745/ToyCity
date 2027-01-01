@@ -10,9 +10,9 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 | Pass 2: road network | Done | `2027-01-01-pass-2/spec.md` | 83219eb |
 | Pass 3: buildings | Implemented; street-view check by user pending; car checks skipped | `2027-01-01-pass-3/spec.md` | 90757f2 |
 | Area extension to 2 × 2 km | Done; user measured 100 fps, 10 ms frame time (2.44M triangles per frame) | `2027-01-01-area-extension/plan.md` || ddfea18 |
-| Minimap (100 × 100 m, bottom right; E/N metres, lat/lon, nearest building ID) | Done; user checked fps in visible window. Roofs look close to asphalt on the map (fix optional) | | |
-| RC car model (Blender, from `references/rc-car.png`) | In progress (codex agent); output `assets/models/rc-car/` | | |
-| Sky and clouds | Not started; `SkyMesh` from three 0.188 addons has sun scattering and built-in animated clouds | | |
+| Minimap (100 × 100 m, bottom right; E/N metres, lat/lon, nearest building ID) | Done; user checked fps in visible window. Roofs look close to asphalt on the map (fix optional) | | b2a4991 |
+| RC car model (Blender, from `references/rc-car.png`) | Done; in the game; `pnpm car` copies `assets/models/rc-car/rc-car.glb` to `game/public` (also last step of `pnpm world`). Body + 4 wheels replace the red box; physics unchanged. Wheels: height from `wheelSuspensionLength` (corrected by the chassis rise since the step when in contact), spin from `wheelRotation`, visual steer ±0.45 rad smoothed. Visual offset 0. 20 → 66 draw calls, +59k triangles (main + shadow pass). user checked look | | |
+| Sky and clouds | Done; `SkyMesh` (three 0.188) following the camera, sun at the DirectionalLight offset (40, 80, 30), coverage 0.4, cloud scale 0.0003, output × 0.4; hidden in the minimap. +1 draw call, +12 triangles; ~0.05 ms per frame at 1280 × 800 (synchronous renders, hidden T3 tab). rayleigh 2.5, mieCoefficient 0.002 after user feedback | | |
 | Building-type dictionary and photo-referenced materials | Not started; after minimap. Photos as reference only, generated textures; types like bloc 4L type 1, supermarket; generic signage, no logos | | |
 | Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | | |
 | Pass 4: landscape | Not started | | |
@@ -68,6 +68,10 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 - Lake: simple fence (posts and rails, ~1 m) along the water outline, with thin collision boxes.
 - Ciurel bridges: simple elevated decks now.
 
+## Car
+
+- Space = jump (~0.2 m) to get onto sidewalks. One impulse per press when at least 2 wheels touch; no new jump until landed. Chassis cannot sleep.
+
 ## Area extension verification
 
 - Fetch: 2,374 elements; 1,432 buildings, 689 highway ways, 97 crossings, 86 entrances, 0 `building:part`. All 368 old elements unchanged.
@@ -79,9 +83,10 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 
 ## Open
 
-- RC car model source not chosen.
+- RC car model: user check in a visible window.
 
 ## Later (FIFO: oldest first, add at the end)
 
 1. Facade table: real colour and style per bloc from Street View, overriding the way-ID hash (pass 3).
 2. Bridges: piers, railings, proper ramps and interchange detail for the Ciurel decks (area extension).
+3. Sky: more detail, possibly volumetric clouds (current: SkyMesh 2D clouds).

@@ -7,7 +7,10 @@ import {
   Scene,
   Timer,
   WebGPURenderer,
+  Vector3,
 } from 'three/webgpu';
+import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadWorld } from './world';
 import { Car } from './car';
 import { createCamera, updateCamera } from './camera';
@@ -17,6 +20,8 @@ import './devpanel';
 
 const STEP = 1 / 60;
 const SHADOW_EXTENT = 30;
+const SKY_INTENSITY = 0.4;
+const SUN_OFFSET = new Vector3(40, 80, 30);
 
 document.body.style.cssText = 'margin:0;overflow:hidden;background:#000';
 
@@ -47,6 +52,16 @@ sun.shadow.camera.near = 1;
 sun.shadow.camera.far = 300;
 scene.add(sun, sun.target);
 
+const sky = new SkyMesh();
+sky.scale.setScalar(1000);
+sky.sunPosition.value.copy(SUN_OFFSET);
+sky.cloudCoverage.value = 0.4;
+sky.cloudScale.value = 0.0003;
+sky.rayleigh.value = 2.5;
+sky.mieCoefficient.value = 0.002;
+sky.material.colorNode = sky.skyNode.mul(SKY_INTENSITY);
+scene.add(sky);
+
 const camera = createCamera();
 
 await RAPIER.init();
@@ -55,8 +70,9 @@ physics.timestep = STEP;
 physics.maxCcdSubsteps = 8;
 
 await renderer.init();
-const [{ start, support }, minimap] = await Promise.all([loadWorld('/world.glb', scene, physics, renderer), Minimap.load('/buildings.json')]);
-const car = new Car(scene, physics, start, support);
+const [{ start, support }, minimap, carModel] = await Promise.all([loadWorld('/world.glb', scene, physics, renderer),
+  Minimap.load('/buildings.json'), new GLTFLoader().loadAsync('/rc-car.glb')]);
+const car = new Car(scene, physics, carModel.scene, start, support);
 updateCamera(camera, car.position, car.yaw, 0, true);
 
 window.addEventListener('resize', () => {
@@ -79,9 +95,12 @@ void renderer.setAnimationLoop((time) => {
   }
   car.sync(acc / STEP);
   updateCamera(camera, car.position, car.yaw, dt);
-  sun.position.set(car.position.x + 40, car.position.y + 80, car.position.z + 30);
+  sun.position.copy(car.position).add(SUN_OFFSET);
   sun.target.position.copy(car.position);
+  sky.visible = false;
   minimap.update(renderer, scene, car.position, car.yaw, dt);
+  sky.visible = true;
+  sky.position.copy(camera.position);
   renderer.render(scene, camera);
   minimap.draw(renderer);
   updatePerf(renderer, dt);

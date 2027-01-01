@@ -8,7 +8,8 @@
     "optimize": "tsx src/assets.ts optimize",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "bake": "tsx src/assets.ts bake"
+    "bake": "tsx src/assets.ts bake",
+    "car": "tsx src/assets.ts car"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

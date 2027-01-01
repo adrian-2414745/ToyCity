@@ -23,3 +23,9 @@
 - Manual renderer.render calls in the same animation frame skip the shadow pass, so renderer.info shows fewer draw calls -> read renderer.info.render after a real requestAnimationFrame
 - WebGPURenderer with tone mapping redraws through an internal framebuffer, so a minimap drawn into the canvas with setViewport is overwritten by the next full-frame render -> render the minimap at 10 Hz into a RenderTarget and draw it each frame as a QuadMesh with autoClear false and setViewport (y from the top); the output pass samples with screenUV, so it only touches that viewport
 - Minimap viewport was read from getBoundingClientRect before its text was filled, so the map drew 39 px too low -> read the rect after each text update
+- Sleeping Rapier chassis kept a stale linvel.y (+0.55 m/s) from vehicle suspension impulses, so a jump impulse rose 0.32 m instead of 0.2 m -> create the chassis with setCanSleep(false)
+- SkyMesh (three 0.188) radiance is too bright for ACES at exposure 1 (white, washed-out sky) -> scale its output with material.colorNode = sky.skyNode.mul(0.4) instead of changing scene exposure
+- SkyMesh follows the main camera and is a 1000 m box, so the minimap's top-down camera sees it -> set sky.visible = false around minimap.update
+- Blender Python stubs type Vector.cross as float or Vector because 2D and 3D differ -> cast the result to Vector for known 3D inputs.
+- Rendered wheels floated up to 1.8 cm while the chassis rose over a curb: wheelSuspensionLength is measured at the pose before world.step, one step behind the interpolated body -> add the chassis rise since that pose to the length when the wheel is in contact, clamp to rest ± travel
+- In a Vite dev page, `import('/src/car.ts')` from preview_evaluate can load a second module instance when the page imported it with `?t=` after an edit -> import the exact URL from performance.getEntriesByType('resource')

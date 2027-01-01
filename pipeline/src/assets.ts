@@ -14,6 +14,9 @@ function run(executable: string, args: string[]): void {
 if (process.argv[2] === 'bake') {
   run(env.BLENDER_BIN ?? 'D:/blender-5.2.0-windows-x64/blender.exe',
     ['-b', '--factory-startup', '--python-exit-code', '1', '--python', 'src/materials.py']);
+} else if (process.argv[2] === 'car') {
+  mkdirSync('../game/public', { recursive: true });
+  copyFileSync('../assets/models/rc-car/rc-car.glb', '../game/public/rc-car.glb');
 } else {
   const cli = 'node_modules/@gltf-transform/cli/bin/cli.js';
   run('ktx', ['--version']);

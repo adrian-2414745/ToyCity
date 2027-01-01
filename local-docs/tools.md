@@ -22,6 +22,7 @@ Versions and checks: `2027-01-01-3d-data-sources/env-check.md`.
 ## Scripts (root)
 
 - `pnpm run fetch`: Overpass → `data/osm.json`.
-- `pnpm world`: generate → bake (Blender) → optimize (KTX2, meshopt) → `game/public/world.glb`.
+- `pnpm world`: generate → bake (Blender) → optimize (KTX2, meshopt) → `game/public/world.glb`, then `pnpm car`.
+- `pnpm car`: copy `assets/models/rc-car/rc-car.glb` → `game/public/rc-car.glb`.
 - `pnpm bake`, `pnpm optimize`: single stages (`pipeline/src/assets.ts`).
 - `pnpm dev`, `pnpm typecheck`, `pnpm lint`.
