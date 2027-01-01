@@ -38,4 +38,4 @@ Realistic 3D interactive world in three.js of a real 1 km² area in Bucharest. P
 ## Notes
 
 - Agents disagreed on tram 41: Overpass shows no rail/tram inside the bbox; tracks run just north and south.
-- Realistic look: Poly Haven (CC0) props preferred over Kenney; data-plan.md V1 table still lists Kenney, pending update.
+- Props: Poly Haven (CC0); Kenney only for placeholders. RC car model source not chosen yet.
