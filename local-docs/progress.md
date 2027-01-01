@@ -11,11 +11,14 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 | Pass 3: buildings | Implemented; street-view check by user pending; car checks skipped | `2027-01-01-pass-3/spec.md` | 90757f2 |
 | Area extension to 2 × 2 km | Done; user measured 100 fps, 10 ms frame time (2.44M triangles per frame) | `2027-01-01-area-extension/plan.md` || ddfea18 |
 | Minimap (100 × 100 m, bottom right; E/N metres, lat/lon, nearest building ID) | Done; user checked fps in visible window. Roofs look close to asphalt on the map (fix optional) | | b2a4991 |
-| RC car model (Blender, from `references/rc-car.png`) | Done; in the game; `pnpm car` copies `assets/models/rc-car/rc-car.glb` to `game/public` (also last step of `pnpm world`). Body + 4 wheels replace the red box; physics unchanged. Wheels: height from `wheelSuspensionLength` (corrected by the chassis rise since the step when in contact), spin from `wheelRotation`, visual steer ±0.45 rad smoothed. Visual offset 0. 20 → 66 draw calls, +59k triangles (main + shadow pass). user checked look | | |
-| Sky and clouds | Done; `SkyMesh` (three 0.188) following the camera, sun at the DirectionalLight offset (40, 80, 30), coverage 0.4, cloud scale 0.0003, output × 0.4; hidden in the minimap. +1 draw call, +12 triangles; ~0.05 ms per frame at 1280 × 800 (synchronous renders, hidden T3 tab). rayleigh 2.5, mieCoefficient 0.002 after user feedback | | |
+| RC car model (Blender, from `references/rc-car.png`) | Done; in the game; `pnpm car` copies `assets/models/rc-car/rc-car.glb` to `game/public` (also last step of `pnpm world`). Body + 4 wheels replace the red box; physics unchanged. Wheels: height from `wheelSuspensionLength` (corrected by the chassis rise since the step when in contact), spin from `wheelRotation`, visual steer ±0.45 rad smoothed. Visual offset 0. 20 → 66 draw calls, +59k triangles (main + shadow pass). user checked look | | 1853329 |
+| Sky and clouds | Done; `SkyMesh` (three 0.188) following the camera, sun at the DirectionalLight offset (40, 80, 30), coverage 0.4, cloud scale 0.0003, output × 0.4; hidden in the minimap. +1 draw call, +12 triangles; ~0.05 ms per frame at 1280 × 800 (synchronous renders, hidden T3 tab). rayleigh 2.5, mieCoefficient 0.002 after user feedback | | 1853329 |
 | Building-type dictionary and photo-referenced materials | Not started; after minimap. Photos as reference only, generated textures; types like bloc 4L type 1, supermarket; generic signage, no logos | | |
 | Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | | |
-| Pass 4: landscape | Not started | | |
+| Road lines and zebras | Next | `2027-01-01-details-survey/survey.md` | |
+| Grass | Not started | | |
+| Trees and hedges | Not started | | |
+| Pass 4: landscape | Split into the rows above; remaining: playgrounds, pitch details, embankment. Survey done. Trees, bushes, hedges and plants procedurally generated offline (Blender or own generator), instanced | | |
 | Pass 5: street furniture | Not started; includes parked cars placed randomly along streets (model source to pick: Poly Haven CC0, Poly Pizza CC0/CC-BY, Sketchfab per-model licence) | | |
 | Pass 6: small details | Not started | | |
 
@@ -81,6 +84,16 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 - Synchronous physics: 4 of 4 fence approaches stopped 0.3 m from the fence. Ramp 541818153 climbed from grade to 2.4 m; deck 746164612 held the car at 6.22 m. A grade run along 847854853 under deck 350827667 (underside 1.44 m) was unobstructed. Underpass 1083024658: car drove from the floor (−2.30 m) up both approaches. Primary crossing 302964404 traversed both sides; a primary 15 cm curb blocked at 5 m/s; a residential 12 cm curb climbed at 5 m/s.
 - Known: the lake footbridge 23605470 stays at grade (a grade footway joins its middle node). Grade road 77869486 runs beside ramp 541818153 and partly under its low side wall. Water shows shadow banding near the car (not checked against pass 3).
 
+## Detail decisions (survey `2027-01-01-details-survey/survey.md`)
+
+- Snapshot: refresh OSM once with furniture, signal, barrier and nature filters.
+- Order: road lines -> grass -> trees -> furniture (renumbers passes 4-6).
+- Road lines: centre lines, lane lines, zebras at all 97 crossings; one merged mesh.
+- Grass: open ground except industrial/commercial/retail/railway (~1.5 km²), grass/dirt/leaf-litter mix.
+- Trees: Meta/WRI canopy peaks (~5,800), Sapling (Blender) tuned to 3-6k triangles, own textures; black locust, tree-of-heaven, poplar, linden × 2 variants, plus trimmed hedges; billboards beyond 80 m.
+- Road signs: own drawn faces.
+- Street furniture placement, parked cars, prop model source: decide later.
+
 ## Open
 
 - RC car model: user check in a visible window.
@@ -90,3 +103,4 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 1. Facade table: real colour and style per bloc from Street View, overriding the way-ID hash (pass 3).
 2. Bridges: piers, railings, proper ramps and interchange detail for the Ciurel decks (area extension).
 3. Sky: more detail, possibly volumetric clouds (current: SkyMesh 2D clouds).
+4. Road markings: edge lines and stop lines.

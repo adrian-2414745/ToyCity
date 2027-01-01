@@ -29,3 +29,5 @@
 - Blender Python stubs type Vector.cross as float or Vector because 2D and 3D differ -> cast the result to Vector for known 3D inputs.
 - Rendered wheels floated up to 1.8 cm while the chassis rose over a curb: wheelSuspensionLength is measured at the pose before world.step, one step behind the interpolated body -> add the chassis rise since that pose to the length when the wheel is in contact, clamp to rest ± travel
 - In a Vite dev page, `import('/src/car.ts')` from preview_evaluate can load a second module instance when the page imported it with `?t=` after an edit -> import the exact URL from performance.getEntriesByType('resource')
+- Sapling Tree Gen is a Blender 5.2 extension, so importing it from `sys.path` fails -> install with `blender --command extension install-file` under a scratch `BLENDER_USER_RESOURCES`, then enable `bl_ext.user_default.sapling_tree_gen`
+- ez-tree fails at import in Node (needs `document`) -> stub `globalThis.document.createElementNS` and import the ES build
