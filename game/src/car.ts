@@ -11,7 +11,7 @@ const JUMP_HEIGHT = 0.2;
 const GRAVITY = 9.81;
 const WHEELS = ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'];
 const SUSPENSION_REST = 0.15;
-const SUSPENSION_TRAVEL = 0.14;
+const MIN_VISUAL_SUSPENSION = 0.105;
 const STEER_SMOOTH = 10;
 
 const gearEl = document.createElement('div');
@@ -171,7 +171,7 @@ export class Car {
     const rise = this.position.y - this.previous.y;
     this.wheels.forEach((wheel, i) => {
       const length = (this.lengths[i] ?? SUSPENSION_REST) + (this.contacts[i] ? rise : 0);
-      wheel.position.y = -MathUtils.clamp(length, SUSPENSION_REST - SUSPENSION_TRAVEL, SUSPENSION_REST);
+      wheel.position.y = -MathUtils.clamp(length, MIN_VISUAL_SUSPENSION, SUSPENSION_REST);
       wheel.rotation.z = -MathUtils.lerp(this.previousSpins[i] ?? 0, this.spins[i] ?? 0, alpha);
       if (i < 2) wheel.rotation.y = steer;
     });

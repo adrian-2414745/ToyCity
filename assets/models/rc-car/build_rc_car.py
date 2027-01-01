@@ -17,6 +17,7 @@ REFERENCE = OUT.parents[2] / "local-docs/references/rc-car.png"
 ORANGE, TYRE, TRIM, GLASS, METAL, BLUE, RED, LED = range(8)
 X, Y, Z = range(3)
 HUB_DROP = 142
+BODY_LIFT = 30
 SIDES = (-1, 1)
 AXLES = (230, -190)
 Point = tuple[float, float, float]
@@ -200,7 +201,8 @@ def wheel(s: int) -> Model:
             spoke = [(r * cos(a) - b * sin(a), r * sin(a) + b * cos(a))
                      for r, b in ((10, -5), (32, -4.5), (32, 4.5), (16, 3.5), (10, 5))]
             m.panel(TRIM, Y, s * 28, s * 39, spoke, 1.2)
-    m.pipe(TRIM, [(0, -s * 37, 0), (0, s * 41, 0)], 15, 20)
+    m.pipe(METAL, [(0, -s * 102, 0), (0, -s * 49, 0)], 9)
+    m.pipe(TRIM, [(0, -s * 51, 0), (0, s * 41, 0)], 15, 20)
     m.pipe(TYRE, [(0, s * 40, 0), (0, s * 43, 0)], 12.5, 20)
     m.pipe(TRIM, [(0, s * 42, 0), (0, s * 45, 0)], 9, 16)
     m.pipe(TYRE, [(0, s * 44.8, 0), (0, s * 45.1, 0)], 8, 16)
@@ -209,12 +211,12 @@ def wheel(s: int) -> Model:
 
 
 def shell(m: Model) -> None:
-    outline = [(-218, 117), (-213, 147), (-204, 154), (-43, 154), (126, 149),
-               (236, 140), (248, 132), (248, 117), (164, 117), (127, 83),
-               (122, 78), (-79, 78), (-125, 117)]
+    outline = [(-218, 110), (-213, 147), (-204, 154), (-43, 154), (126, 149),
+               (236, 140), (248, 132), (248, 110), (227, 110), (164, 117), (127, 83),
+               (122, 78), (-79, 78), (-125, 117), (-190, 110)]
     m.panel(ORANGE, Y, -91, 91, outline)
-    m.panel(TYRE, Y, -49, 49, [(-216, 112), (245, 110), (247, 90), (148, 87),
-                                (139, 80), (-112, 80), (-218, 94)])
+    m.panel(TYRE, Y, -43, 43, [(-213, 118), (241, 118), (241, 90), (148, 87),
+                                (139, 80), (-112, 80), (-213, 94)])
     for s in SIDES:
         def side(mat: int, p: Profile, y: float, thickness: float = 1, bevel: float = 0) -> None:
             m.panel(mat, Y, s * (y - thickness), s * y, p, bevel)
@@ -247,9 +249,9 @@ def shell(m: Model) -> None:
         side(LED, [(222, 134), (247, 133), (247, 117), (232, 117)], 99.5, 2)
         side(TRIM, [(227, 131), (246, 131), (246, 120), (233, 120)], 100, 1)
         side(METAL, corners(239, 125, 7, 7, 2), 100.5)
-        side(TYRE, corners(-208, 122, 21, 39, 3), 97.5, 5)
-        side(RED, corners(-208, 122, 18, 36, 3), 98, 6, 1.5)
-        side(METAL, corners(-209, 123, 15, 3, 0.5), 98.4)
+        side(TYRE, corners(-208, 126.5, 21, 31, 3), 97.5, 5)
+        side(RED, corners(-208, 126.5, 18, 28, 3), 98, 6, 1.5)
+        side(METAL, corners(-209, 126, 15, 3, 0.5), 98.4)
     m.loft(ORANGE, [[(x, y, z) for x, y in corners(cx, 0, length, width, cut)]
                     for z, cx, length, width, cut in ((145, 45, 178, 186, 9), (154, 44, 174, 182, 9),
                                                        (211, 16, 104, 151, 8), (217, 14, 96, 144, 9),
@@ -331,7 +333,8 @@ def bed(m: Model) -> None:
 
 
 def fascia(m: Model) -> None:
-    m.panel(ORANGE, X, 227, 249, corners(0, 115, 191, 55, 9), 3)
+    seam: list[Pair] = [(-96, 110), (-82, 110), (-57, 89), (57, 89), (82, 110), (96, 110)]
+    m.panel(ORANGE, X, 227, 249, seam + [(96, 134), (87, 142.5), (-87, 142.5), (-96, 134)], 2)
     grille = [(-60, 117), (-51, 135), (51, 135), (60, 117), (50, 100), (-50, 100)]
     m.panel(TRIM, X, 248, 253, grille, 2.5)
     m.panel(TYRE, X, 252, 253.2, inset(grille, 4))
@@ -343,7 +346,7 @@ def fascia(m: Model) -> None:
             m.loft(TRIM, [[(x, y + w * cos(i * tau / 6), z + h * sin(i * tau / 6))
                            for i in range(6)] for x, w, h in
                           ((255, 6.12, 3.5), (255, 5.0, 2.7), (253, 5.0, 2.7))], caps=False)
-    m.panel(ORANGE, X, -203, -220, corners(0, 122, 192, 61, 6), 2)
+    m.panel(ORANGE, X, -203, -220, seam + [(96, 146.5), (90, 152.5), (-90, 152.5), (-96, 146.5)], 2)
     m.panel(TRIM, X, -219, -222, corners(0, 135, 29, 11, 2), 1)
     m.box(TYRE, (-222.4, 0, 135), (1, 21, 4))
     m.box(TRIM, (-221.5, 0, 108), (2, 110, 7))
@@ -355,22 +358,24 @@ def fascia(m: Model) -> None:
             m.pipe(METAL, [(254, s * y, 127), (256, s * y, 127)], r, 10)
             m.pipe(LED, [(255, s * y, 127), (256.4, s * y, 127)], r * 0.6)
         for k, mat in enumerate((TYRE, METAL, LED)):
-            m.panel(mat, X, 248 + k * 2, 251 + k * 2, corners(s * 75, 102, 25 - 6 * k, 17 - 5 * k, 2), 0.8)
-        m.panel(TRIM, X, -219, -232, corners(s * 55, 81, 34, 15, 3), 2)
-        m.panel(TYRE, X, -231, -232.5, corners(s * 55, 81, 26, 9, 2))
-        m.box(TYRE, (-220, s * 75, 123), (1, 1, 54))
+            m.panel(mat, X, 248 + k * 2, 251 + k * 2, corners(s * 62.5, 108, 16 - 4 * k, 12 - 4 * k, 1.5), 0.8)
+        m.panel(TRIM, X, -219, -232, corners(s * 48, 81, 23, 13, 3), 2)
+        m.panel(TYRE, X, -231, -232.5, corners(s * 48, 81, 17, 7, 2))
+        m.box(TYRE, (-220, s * 75, 128), (1, 1, 43))
         for k, mat in enumerate((TYRE, RED, RED)):
-            m.panel(mat, X, -219 - k * 2, -222 - k * 2, corners(s * 86, 122, 20 - 4 * k, 40 - 5 * k, 2), 1)
-        m.box(METAL, (-226.4, s * 86, 123), (1, 11, 4))
+            m.panel(mat, X, -219 - k * 2, -222 - k * 2, corners(s * 86, 126.5, 20 - 4 * k, 31 - 5 * k, 2), 1)
+        m.box(METAL, (-226.4, s * 86, 126), (1, 11, 4))
         m.panel(TRIM, X, -219, -222, [(s * y, h) for y, h in
                                       ((42, 105), (56, 105), (67, 116), (75, 117), (75, 124), (59, 123))])
-    bumper = [(-98, 92), (98, 92), (102, 88), (98, 72), (76, 70), (69, 68), (-69, 68), (-76, 70), (-98, 72), (-102, 88)]
-    for x, d in ((247, 1), (-219, -1)):
-        m.panel(TRIM, X, x - d * 5, x + d * 12, bumper, 3)
-        m.panel(TYRE, X, x + d * 11, x + d * 13, [(-35, 91), (35, 91), (26, 76), (-26, 76)])
-        for s in SIDES:
-            m.panel(TYRE, X, x + d * 11, x + d * 13, [(s * y, z) for y, z in
-                                                       ((46, 83), (81, 83), (77, 74), (49, 73))], 1)
+    bumper = seam + [(100, 107), (98, 102), (85, 102), (76, 98), (55, 71), (50, 68),
+                     (-50, 68), (-55, 71), (-76, 98), (-85, 102), (-98, 102), (-100, 107)]
+    for x, d, start in ((247, 1, 227), (-219, -1, -203)):
+        m.panel(TRIM, X, start, x + d * 12, bumper, 1.5)
+        m.panel(TYRE, X, x + d * 11, x + d * 13, [(-35, 88), (35, 88), (26, 76), (-26, 76)])
+        if d > 0:
+            for s in SIDES:
+                m.panel(TYRE, X, x + 11, x + 13, [(s * y, z) for y, z in
+                                                   ((46, 84), (60, 84), (53, 76), (46, 75))], 1)
     m.pipe(TRIM, [(258, -45, 70), (265, -41, 90), (267, -32, 103), (267, -28, 105),
                   (267, 28, 105), (267, 32, 103), (265, 41, 90), (258, 45, 70)], 6, 10)
     m.panel(TYRE, X, 236, 260, corners(0, 66, 70, 38, 5), 3)
@@ -378,48 +383,58 @@ def fascia(m: Model) -> None:
     for s in SIDES:
         m.panel(TRIM, X, 253, 263, corners(42 * s, 78, 16, 25, 2), 1.5)
         m.pipe(TYRE, [(261, 42 * s, 82), (264, 42 * s, 82)], 3.2)
-        m.panel(TRIM, X, 256, 261, corners(15 * s, 7, 9, 47, 2), 1.5)
-        m.panel(TYRE, X, 260, 263, corners(0, 10 * s + 6, 20, 6, 1))
     for y in (-17, 0, 17):
         m.panel(TYRE, X, 262, 263.3, corners(y, 66, 10, 17, 1.5))
 
 
 def suspension(m: Model) -> None:
-    m.panel(TYRE, Y, -57, 57, [(-200, 86), (236, 86), (220, 49), (105, 26),
-                               (84, 23), (-70, 23), (-98, 27), (-190, 48)])
-    m.box(TRIM, (19, 0, 48), (177, 127, 59), 8, Y)
+    for s in SIDES:
+        m.panel(TRIM, X, 283, 288, corners(15 * s, 7, 9, 47, 2), 1.5)
+        m.panel(TYRE, X, 287, 290, corners(0, 10 * s + 6, 20, 6, 1))
+    m.panel(TYRE, Y, -57, 57, [(-117, 122), (149, 122), (139, 34), (105, 26),
+                               (84, 23), (-70, 23), (-98, 27), (-117, 32)])
+    m.panel(TYRE, Y, -38, 38, [(-200, 122), (-116, 122), (-116, 31), (-190, 48)])
+    m.panel(TYRE, Y, -24, 24, [(138, 122), (236, 122), (220, 49), (138, 33)])
+    m.box(TRIM, (19, 0, 62), (177, 127, 87), 8, Y)
     for s in SIDES:
         for i in range(4):
-            m.panel(TYRE, Y, s * 63, s * 65, corners(-44 + 42 * i, 54, 35, 37, 3), 1)
-        m.panel(TRIM, Y, s * 64, s * 69, [(-30, 43), (64, 43), (54, 16), (-21, 16)], 2)
+            m.panel(TYRE, Y, s * 63, s * 65, corners(-44 + 42 * i, 64, 35, 52, 3), 1)
+        m.panel(TRIM, Y, s * 64, s * 69, [(-30, 50), (64, 50), (54, 16), (-21, 16)], 2)
         m.panel(TYRE, Y, s * 68, s * 70, [(-10, 34), (44, 34), (41, 18), (-7, 18)])
     for x in AXLES:
         d = 1 if x > 0 else -1
-        m.box(TYRE, (x, 0, 6), (50, 62, 48), 9, X)
-        m.panel(TRIM, X, x + d * 23, x + d * 29, corners(0, 6, 44, 36, 5), 3)
-        m.box(TYRE, (x - d * 30, 0, 51), (81, 70, 38), 8, X)
+        track = 43 if x > 0 else 62
+        reach = 52 if x > 0 else 25
+        m.box(TYRE, (x, 0, 16), (reach * 2, 62, 68), 7, X)
+        m.panel(TRIM, X, x + d * (reach - 2), x + d * (reach + 4), corners(0, 6, 44, 36, 5), 3)
+        m.box(TYRE, (x - d * 30, 0, 51), (81, 44 if x > 0 else 70, 38), 8, X)
         for s in SIDES:
-            m.pipe(TYRE, [(x, s * 12, 0), (x, s * 100, -8)], 12)
-            m.pipe(TRIM, [(x - d * 14, s * 35, 44), (x - d * 14, s * 78, -5)], 7)
-            m.pipe(TRIM, [(x - d * 127, s * 56, 46), (x, s * 83, 10)], 8)
-            m.pipe(TYRE, [(x - d * 128, s * 57, 26), (x, s * 81, -6)], 11)
-            m.pipe(BLUE, [(x - d * 128, s * 66, 27), (x, s * 91, -5)], 6)
-            m.pipe(BLUE, [(x + d * 18, s * 24, 8), (x + d * 18, s * 67, -6)], 6.5)
-            for y, z in ((25, 8), (67, -6)):
+            m.pipe(TRIM, [(x - d * 14, s * 35, 44), (x, s * (track - 4), -5)], 7)
+            m.pipe(TRIM, [(x - d * 127, s * 56, 46), (x - d * 80, s * (track - 7), 32),
+                          (x, s * (track - 7), 10)], 8)
+            m.pipe(TYRE, [(x - d * 128, s * 57, 26), (x - d * 80, s * (track - 10), 14),
+                          (x, s * (track - 10), -6)], 11)
+            m.pipe(BLUE, [(x - d * 128, s * 66, 27), (x - d * 80, s * (track - 3), 15),
+                          (x, s * (track - 3), -5)], 6)
+            m.pipe(BLUE, [(x + d * (reach - 7), s * 24, 8), (x + d * (reach - 7), s * (track - 6), -6)], 6.5)
+            for y, z in ((25, 8), (track - 6, -6)):
                 for mat, end, r in ((BLUE, 26, 8), (METAL, 28, 5), (TRIM, 29, 2.5)):
-                    m.pipe(mat, [(x + d * 18, s * y, z), (x + d * end, s * y, z)], r)
+                    m.pipe(mat, [(x + d * (reach - 7), s * y, z), (x + d * (reach + end - 25), s * y, z)], r)
+
+            mount = x - d * (41 if x > 0 else 53)
 
             def shock(h: float, angle: float = 0, radius: float = 0) -> Point:
-                return (x + d * (14 - h * 0.49) + radius * cos(angle),
-                        s * (64 - h * 0.13 + radius * sin(angle)), h)
+                center = x + 14 - h * 0.49 if x > 0 else x + 26 + h * 0.24
+                return (center + radius * cos(angle),
+                        s * (track - 12 + h * 0.035 + radius * sin(angle)), h * 1.18)
 
             for start, end, r, mat in ((0, 28, 8, BLUE), (25, 100, 6, METAL), (92, 119, 10, BLUE),
                                        (92, 97, 14, BLUE), (21, 25, 13, TRIM)):
                 m.pipe(mat, [shock(start), shock(end)], r, 10)
             m.pipe(METAL, [shock(24 + i, tau * i / 11, 11.6) for i in range(74)], 2.15, 5)
-            for mat, w, r in ((BLUE, 69, 8), (METAL, 70, 4), (TRIM, 71, 2)):
-                m.pipe(mat, [(x - d * 41, s * 51, 109), (x - d * 41, s * w, 109)], r)
-            m.pipe(TRIM, [(x - d * 38, s * 55, 108), (x - d * 38, s * 55, 117)], 10)
+            for mat, w, r in ((BLUE, 5, 8), (METAL, 6, 4), (TRIM, 7, 2)):
+                m.pipe(mat, [(mount, s * (track - 12), 129), (mount, s * (track + w), 129)], r)
+            m.pipe(TRIM, [(mount, s * (track - 8), 128), (mount, s * (track - 8), 139)], 10)
 
 
 def studio(scene: Scene) -> Object:
@@ -499,8 +514,8 @@ def compare(scene: Scene, tmp: Path) -> None:
     views = (
         ("TOP", 403, 0, (0, 0, 1), 0.73, (0.02, 0, 0), 666, 474),
         ("SIDE", 1092, 0, (0, -1, 0.017), 0.607, (0.02, 0, -0.055), 474, 474),
-        ("FRONT", 403, 512, (1, 0, 0.033), 0.571, (0, 0, -0.074), 462, 462),
-        ("BACK", 1092, 512, (-1, 0, 0.016), 0.568, (0, 0, -0.074), 462, 462),
+        ("FRONT", 403, 512, (1, 0, 0.033), 0.61, (0, 0, -0.059), 462, 462),
+        ("BACK", 1092, 512, (-1, 0, 0.016), 0.61, (0, 0, -0.059), 462, 462),
     )
     total_height = sum(h + 512 - crop for *_, h, crop in views)
     dest = array("f", [0.0]) * (width * 2 * total_height * 4)
@@ -546,6 +561,7 @@ def main() -> None:
     shell(body)
     bed(body)
     fascia(body)
+    body.verts = [(x, y, z + BODY_LIFT) for x, y, z in body.verts]
     suspension(body)
     body.verts = [(x, y * 1.025, z * 0.93 - HUB_DROP) for x, y, z in body.verts]
     total = body.finish("body", (0, 0, 0), palette)
