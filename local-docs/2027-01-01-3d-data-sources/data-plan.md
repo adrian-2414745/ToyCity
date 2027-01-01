@@ -20,7 +20,7 @@ Date: 2027-01-01. Merged from `terrain-imagery-gov.md` and `buildings-osm-models
 | Land use, water, parks, pitches | OSM | ODbL | |
 | Terrain | Flat plane | n/a | |
 | Textures | Generated | n/a | Orthophoto/Street View/Mapillary/Commons as visual reference only. |
-| Props, car | Poly Haven (CC0) | CC0 | Realistic look; Kenney only as stylised fallback. |
+| Props, car | Poly Haven (CC0) | CC0 | Realistic PBR; decimate and LOD in Blender. Kenney (CC0) only for placeholders. |
 | Projection | Local ENU at centre, metres, Y up | n/a | |
 | Attribution | "© OpenStreetMap contributors" | | |
 
@@ -89,4 +89,4 @@ Library versions and maintenance: not verified yet.
 
 ## Open decisions
 
-3. Progressive detail via layered generator passes 1–6 (proposed).
+3. Progressive detail via layered generator passes 1–6 (proposed). See `detail-passes.md`.
