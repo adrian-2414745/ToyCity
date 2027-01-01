@@ -2,6 +2,8 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { MathUtils, Quaternion, Vector3, type Object3D, type Scene } from 'three/webgpu';
 
 const SIZE = { x: 0.45, y: 0.15, z: 0.25 };
+const TYRE = { x: 0.08, y: 0.02, z: 0.046 };
+const TYRE_SKIN = 0.01;
 const SPEEDS = [2, 4, 6, 8, 10, 12, 14, 20, 25, 30];
 const RIDE_HEIGHT = 0.222;
 const WHEELBASE = 0.42;
@@ -85,6 +87,12 @@ export class Car {
     world.createCollider(RAPIER.ColliderDesc.cuboid(SIZE.x / 2, SIZE.y / 2, SIZE.z / 2).setMass(2).setFriction(0.3), this.body);
     world.createCollider(RAPIER.ColliderDesc.cuboid(0.02, 0.015, SIZE.z / 2)
       .setTranslation(0.24, -0.06, 0).setDensity(0), this.body);
+    for (const x of [0.23, -0.19]) {
+      for (const z of [-0.12, 0.12]) {
+        world.createCollider(RAPIER.ColliderDesc.cuboid(TYRE.x, TYRE.y, TYRE.z)
+          .setTranslation(x, -SIZE.y / 2 + TYRE.y, z).setDensity(0).setFriction(0.3).setContactSkin(TYRE_SKIN), this.body);
+      }
+    }
     this.vehicle = world.createVehicleController(this.body);
     this.vehicle.indexUpAxis = 1;
     this.vehicle.setIndexForwardAxis = 0;
