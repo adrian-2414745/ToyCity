@@ -28,6 +28,7 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **Shadow map**: a depth image from the sun used to draw shadows. *One directional sun shadow following the car.*
 - **Render target**: drawing into an off-screen image instead of the screen. *Minimap renders into a 160 × 160 target at 10 Hz.*
 - **Orthographic camera**: a camera without perspective (parallel lines stay parallel). *Minimap top-down view; car model comparison renders.*
+- **Frustum culling (per instance)**: skipping objects outside the camera's view volume (frustum); per instance means each copy of an instanced mesh is tested, not the whole mesh. *Trees: 50 m cell grid, then each tree's bounding sphere, against the view widened by 8° per side; visible trees are written into the instance buffers.*
 - **Screen-space quad**: a rectangle drawn directly on screen, used to show an image. *The minimap image each frame.*
 
 ## Materials and textures

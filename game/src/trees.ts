@@ -1,6 +1,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import {
-  BufferAttribute, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, Quaternion, Vector3,
+  Box3, BufferAttribute, DoubleSide, Frustum, Group, InstancedMesh, MathUtils, Matrix4, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial,
+  PerspectiveCamera, Quaternion, Sphere, Vector3, WebGLCoordinateSystem,
   type Material, type Object3D, type Scene, type Vector3 as Position, type WebGPURenderer,
 } from 'three/webgpu';
 import { normalViewGeometry } from 'three/tsl';
@@ -11,8 +12,11 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 const FIELDS = 6;
 const DRAW_RADIUS = 500;
 const SHADOW_RADIUS = 35;
-const INTERVAL = 0.25;
 const TRUNK_HEIGHT = 3;
+const CELL = 50;
+const MARGIN = MathUtils.degToRad(8);
+const TURN = MathUtils.degToRad(5);
+const MOVE = 1;
 
 interface TreeFile {
   variants: string[];
@@ -22,6 +26,11 @@ interface TreeFile {
 interface Part {
   shadow: InstancedMesh;
   plain: InstancedMesh;
+}
+
+interface Cell {
+  box: Box3;
+  trees: number[];
 }
 
 function isMesh(obj: Object3D): obj is Mesh {
@@ -51,15 +60,25 @@ export class Trees {
   private readonly matrices: Float32Array;
   private readonly kinds: Uint8Array;
   private readonly positions: Float32Array;
+  private readonly spheres: Float32Array;
+  private readonly cells: Cell[];
   private readonly parts: Part[][] = [];
-  private elapsed = INTERVAL;
   private readonly group = new Group();
+  private readonly view = new PerspectiveCamera();
+  private readonly frustum = new Frustum();
+  private readonly viewMatrix = new Matrix4();
+  private readonly lastPosition = new Vector3(Infinity, 0, 0);
+  private readonly lastRotation = new Quaternion();
+  private readonly sphere = new Sphere();
+  private lastFov = 0;
+  private lastAspect = 0;
 
   private constructor(scene: Scene, physics: RAPIER.World, variants: Object3D[], data: TreeFile) {
     this.count = data.trees.length / FIELDS;
     this.matrices = new Float32Array(this.count * 16);
     this.kinds = new Uint8Array(this.count);
     this.positions = new Float32Array(this.count * 2);
+    this.spheres = new Float32Array(this.count * 4);
     const counts = new Array<number>(variants.length).fill(0);
     const matrix = new Matrix4();
     const rotation = new Quaternion();
@@ -72,6 +91,11 @@ export class Trees {
         trunk: numbers(extras.trunk, 3) ?? [0, 0, 0.2],
       };
     });
+    const bounds = variants.map((node) => {
+      node.updateWorldMatrix(true, true);
+      return new Box3().setFromObject(node, true).getBoundingSphere(new Sphere());
+    });
+    const cells = new Map<number, Cell>();
     for (let i = 0; i < this.count; i++) {
       const f = (k: number): number => data.trees[i * FIELDS + k] ?? 0;
       const x = f(0), z = f(1), kind = f(2), height = f(3), crown = f(4), yaw = f(5);
@@ -82,6 +106,16 @@ export class Trees {
       rotation.setFromAxisAngle(up, yaw);
       matrix.compose(new Vector3(x, -0.05, z), rotation, new Vector3(wide, scale, wide));
       matrix.toArray(this.matrices, i * 16);
+      const sphere = bounds[kind]?.clone().applyMatrix4(matrix) ?? new Sphere(new Vector3(x, height / 2, z), height);
+      this.spheres.set([sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius + MOVE], i * 4);
+      const key = Math.floor(x / CELL) * 65536 + Math.floor(z / CELL);
+      let cell = cells.get(key);
+      if (!cell) {
+        cell = { box: new Box3(), trees: [] };
+        cells.set(key, cell);
+      }
+      cell.trees.push(i);
+      cell.box.union(new Box3().setFromCenterAndSize(sphere.center, new Vector3().setScalar(2 * (sphere.radius + MOVE))));
       this.kinds[i] = kind;
       this.positions[i * 2] = x;
       this.positions[i * 2 + 1] = z;
@@ -91,10 +125,10 @@ export class Trees {
       const cz = z + (-tx * Math.sin(yaw) + tz * Math.cos(yaw)) * wide;
       physics.createCollider(RAPIER.ColliderDesc.cylinder(TRUNK_HEIGHT / 2, radius * wide).setTranslation(cx, TRUNK_HEIGHT / 2, cz));
     }
+    this.cells = [...cells.values()];
     this.instanceTriangles = variants.map(() => 0);
     for (const [kind, node] of variants.entries()) {
       const meshes: Mesh[] = [];
-      node.updateWorldMatrix(true, true);
       node.traverse((obj) => {
         if (isMesh(obj)) meshes.push(obj);
       });
@@ -150,10 +184,23 @@ export class Trees {
     this.group.visible = value;
   }
 
-  update(position: Position, dt: number): void {
-    this.elapsed += dt;
-    if (this.elapsed < INTERVAL) return;
-    this.elapsed = 0;
+  update(camera: PerspectiveCamera, position: Position): void {
+    camera.updateMatrixWorld();
+    if (camera.position.distanceTo(this.lastPosition) < MOVE && camera.quaternion.angleTo(this.lastRotation) < TURN &&
+      camera.fov === this.lastFov && camera.aspect === this.lastAspect) return;
+    this.lastPosition.copy(camera.position);
+    this.lastRotation.copy(camera.quaternion);
+    this.lastFov = camera.fov;
+    this.lastAspect = camera.aspect;
+    const half = MathUtils.degToRad(camera.fov / 2);
+    const vertical = Math.tan(half + MARGIN);
+    this.view.fov = MathUtils.radToDeg(2 * (half + MARGIN));
+    this.view.aspect = Math.tan(Math.atan(Math.tan(half) * camera.aspect) + MARGIN) / vertical;
+    this.view.near = camera.near;
+    this.view.far = DRAW_RADIUS + 2 * CELL;
+    this.view.updateProjectionMatrix();
+    this.viewMatrix.multiplyMatrices(this.view.projectionMatrix, camera.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.viewMatrix, WebGLCoordinateSystem);
     for (const parts of this.parts) {
       for (const { shadow, plain } of parts) {
         shadow.count = 0;
@@ -161,21 +208,35 @@ export class Trees {
       }
     }
     const draw = DRAW_RADIUS * DRAW_RADIUS, near = SHADOW_RADIUS * SHADOW_RADIUS;
-    for (let i = 0; i < this.count; i++) {
-      const dx = (this.positions[i * 2] ?? 0) - position.x, dz = (this.positions[i * 2 + 1] ?? 0) - position.z;
-      const d = dx * dx + dz * dz;
-      if (d > draw) continue;
-      for (const { shadow, plain } of this.parts[this.kinds[i] ?? 0] ?? []) {
-        const target = d < near ? shadow : plain;
-        target.instanceMatrix.array.set(this.matrices.subarray(i * 16, i * 16 + 16), target.count * 16);
-        target.count++;
+    const flat = new Vector3();
+    for (const { box, trees } of this.cells) {
+      flat.set(position.x, MathUtils.clamp(position.y, box.min.y, box.max.y), position.z);
+      const d = box.distanceToPoint(flat);
+      if (d > DRAW_RADIUS) continue;
+      if (d > SHADOW_RADIUS && !this.frustum.intersectsBox(box)) continue;
+      for (const i of trees) {
+        const dx = (this.positions[i * 2] ?? 0) - position.x, dz = (this.positions[i * 2 + 1] ?? 0) - position.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 > draw) continue;
+        if (d2 >= near) {
+          this.sphere.center.fromArray(this.spheres, i * 4);
+          this.sphere.radius = this.spheres[i * 4 + 3] ?? 0;
+          if (!this.frustum.intersectsSphere(this.sphere)) continue;
+        }
+        for (const { shadow, plain } of this.parts[this.kinds[i] ?? 0] ?? []) {
+          const target = d2 < near ? shadow : plain;
+          target.instanceMatrix.array.set(this.matrices.subarray(i * 16, i * 16 + 16), target.count * 16);
+          target.count++;
+        }
       }
     }
     for (const parts of this.parts) {
       for (const { shadow, plain } of parts) {
         for (const mesh of [shadow, plain]) {
           mesh.visible = mesh.count > 0;
-          mesh.instanceMatrix.needsUpdate = true;
+          mesh.instanceMatrix.clearUpdateRanges();
+          mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+          mesh.instanceMatrix.needsUpdate = mesh.count > 0;
         }
       }
     }

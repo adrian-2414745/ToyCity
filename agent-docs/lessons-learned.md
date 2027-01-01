@@ -46,3 +46,5 @@
 - InstancedMesh from a meshopt/quantized glb drew tiny, flat trees: the dequantization transform sits on the glTF node -> convert position/normal to Float32 and apply the mesh world matrix to the geometry before instancing
 - Double-sided leaf cards flip their normals on back faces, so half the crown goes dark -> `material.normalNode = normalViewGeometry` (custom crown normals used on both sides)
 - Manual `renderer.render` from preview_evaluate after `setAnimationLoop(null)` sometimes showed a black canvas in the snapshot -> await one requestAnimationFrame before rendering, then snapshot
+- Vite missed a `sed -i` edit made right after `cp` on the same file (served main.ts lacked the new line) -> touch or re-save the file and check the served source with curl before testing
+- A frustum built from camera.projectionMatrix in WebGPURenderer needs `camera.coordinateSystem` (WebGPU, 2001); a helper PerspectiveCamera keeps WebGL (2000) until rendered -> pass the matching coordinate system to Frustum.setFromProjectionMatrix

@@ -99,7 +99,7 @@ void renderer.setAnimationLoop((time) => {
   updateCamera(camera, car.position, car.yaw, dt);
   sun.position.copy(car.position).add(SUN_OFFSET);
   sun.target.position.copy(car.position);
-  trees.update(car.position, dt);
+  trees.update(camera, car.position);
   sky.visible = false;
   trees.visible = false;
   minimap.update(renderer, scene, car.position, car.yaw, dt);
