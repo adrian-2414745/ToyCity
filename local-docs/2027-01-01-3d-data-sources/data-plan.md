@@ -89,4 +89,4 @@ Library versions and maintenance: not verified yet.
 
 ## Open decisions
 
-3. Progressive detail via layered generator passes 1–6 (proposed).
+3. Progressive detail via layered generator passes 1–6 (proposed). See `detail-passes.md`.

@@ -16,6 +16,7 @@ Realistic 3D interactive world in three.js of a real 1 km² area in Bucharest. P
 ## Files
 
 - `data-plan.md`: decisions, sources, pipeline, performance rules. Source of truth.
+- `detail-passes.md`: what each pass 1–6 adds, sources, collision, Blender work, done-when.
 - `terrain-imagery-gov.md`: DEM, orthophoto, gov data, land cover research.
 - `buildings-osm-models.md`: OSM coverage counts, Overture, 3D models, street imagery, assets, tooling.
 
