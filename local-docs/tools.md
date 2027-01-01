@@ -1,6 +1,6 @@
 # Tools
 
-Versions and checks: `2027-01-01-3d-data-sources/env-check.md`.
+Verified versions and tool decisions: `decisions-pipeline.md`.
 
 | Tool | Version | Access | Use |
 |---|---|---|---|
@@ -23,10 +23,19 @@ Versions and checks: `2027-01-01-3d-data-sources/env-check.md`.
 
 ## Scripts (root)
 
-- `pnpm run fetch`: Overpass → `data/osm.json`. `OVERPASS_URL` overrides the endpoint (default overpass-api.de; mirror `https://overpass.private.coffee/api/interpreter`).
-- `pnpm canopy`: downloads Meta/WRI tile `chm/120322103.tif` (177 MB, ~7 s) to `pipeline/cache/` once, detects crown peaks → `data/tree-peaks.json` (committed). ~1.5 s with the cached tile.
-- `pnpm trees`: Sapling trees in headless Blender (`pipeline/src/trees.py`: leaf atlas, bark bakes, 8 tree meshes) → KTX2 + meshopt → `game/public/trees.glb` (~10 s). Add `-- preview` to the Blender call for `pipeline/out/trees_preview.png`.
-- `pnpm world`: generate (also places trees → `trees.json`) → bake (Blender) → trees → optimize (KTX2, meshopt) → `game/public/world.glb`, `trees.json`, then `pnpm car`.
-- `pnpm car`: copy `assets/models/rc-car/rc-car.glb` → `game/public/rc-car.glb`.
-- `pnpm bake`, `pnpm optimize`: single stages (`pipeline/src/assets.ts`).
-- `pnpm dev`, `pnpm typecheck`, `pnpm lint`.
+Build:
+
+- `pnpm world`: generate → bake → trees → optimize → car. Writes `game/public/world.glb`, `collision.bin`, `trees.json`, `trees.glb`, `rc-car.glb`.
+- `pnpm generate`, `pnpm bake`, `pnpm trees`, `pnpm optimize`, `pnpm car`: single stages. `pnpm trees`: Sapling trees in headless Blender (~10 s); add `-- preview` to the Blender call for `pipeline/out/trees_preview.png`. `pnpm car`: copy `assets/models/rc-car/rc-car.glb` to `game/public`.
+
+Data (run by hand, outputs committed):
+
+- `pnpm run fetch` (not `pnpm fetch`): Overpass → `data/osm.json`. `OVERPASS_URL` overrides the endpoint (mirror `https://overpass.private.coffee/api/interpreter`).
+- `pnpm canopy`: downloads Meta/WRI tile `chm/120322103.tif` (177 MB) to `pipeline/cache/` once, detects crown peaks → `data/tree-peaks.json`.
+
+Run and check:
+
+- `pnpm dev`: Vite dev server, port 5173.
+- `pnpm typecheck`, `pnpm lint`: both packages.
+- `pipeline/.venv/Scripts/pyright -p pipeline`: strict pyright on the Blender scripts.
+- `pnpm --filter game build`: production build (not in the root scripts).
