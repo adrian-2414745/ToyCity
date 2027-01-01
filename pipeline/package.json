@@ -5,9 +5,10 @@
   "scripts": {
     "fetch": "tsx src/fetch.ts",
     "generate": "tsx src/generate.ts",
-    "optimize": "node -e \"fs.mkdirSync('../game/public',{recursive:true})\" && gltf-transform optimize out/world.raw.glb ../game/public/world.glb --compress meshopt --texture-compress false --join-named false --palette false",
+    "optimize": "tsx src/assets.ts optimize",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "bake": "tsx src/assets.ts bake"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

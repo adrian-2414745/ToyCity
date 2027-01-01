@@ -6,3 +6,12 @@
 - Rapier 0.21 (compat) KinematicCharacterController lets a cuboid sink into a flat ground cuboid when the move has a downward part (gravity/snap), and passes through walls on angled or sliding approaches; castShape is also occasionally wrong -> keep the car at a fixed ride height and move it in 5 cm chunks checked with world.intersectionWithShape (shape inflated by a 1 cm margin), sliding by trying the move rotated +-0.3..1.5 rad; use the same check before applying a turn
 - Fixed 60 Hz physics rendered at a higher refresh rate judders -> interpolate the rendered pose between the last two physics steps with acc / STEP
 - Hidden T3 preview tabs throttle requestAnimationFrame, so timed key-hold tests under-drive the game loop -> test movement by calling car.step + world.step synchronously in preview_evaluate
+- KTX-Software 4.4.2 installer run silently (`/S`) installs to `C:\Program Files\KTX-Software` but does not add `bin` to PATH -> add it to the user PATH; already-running shells need it prepended by hand
+- glTF Transform texture subcommands decode EXT_meshopt_compression -> encode KTX2 before the meshopt optimize step.
+- Vite 8 rejects a second dev process for a project -> use a distinct port with --strictPort and --bypass-lock for a temporary check, and stop only that process.
+- RC chassis flipped under 12 N per rear wheel when starting from rest -> use 4 N per rear wheel and angular damping 4.
+- The raycast chassis sometimes climbed a 15 cm curb depending on tick alignment -> put a massless chassis lip ahead of the front rays and use eight CCD substeps.
+- Blender's fake bpy subclasses misreport some sockets as absent or optional -> access built-in shader sockets through the base Node type.
+- Cycles AO on a bump-mapped plane baked almost white -> bake AO on a displaced tile and pack the result into ORM.
+- Windows Python default text encoding corrupted a non-ASCII attribution character -> write UTF-8 explicitly or use a Unicode escape in TypeScript.
+- Crossing ramps cut to a nominal road-width offset left a full-height curb across some mapped crossing axes -> find the actual sidewalk intervals and feather the crossing profile at both edges.

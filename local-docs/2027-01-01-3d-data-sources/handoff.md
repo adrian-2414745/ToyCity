@@ -10,7 +10,7 @@ Realistic 3D interactive world in three.js of a real 1 km² area in Bucharest. P
 ## Status
 
 - Done: data source research (2 agents), merged data plan, all key decisions.
-- Not started: environment check, pass 1 spec, any code.
+- Current status: see `local-docs/progress.md`.
 - Repo: https://github.com/adrian-2414745/ToyCity (push via SSH, `origin` = `git@github.com:adrian-2414745/ToyCity.git`). `gh` CLI is not logged in.
 
 ## Files

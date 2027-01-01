@@ -2,3 +2,7 @@ node_modules/
 dist/
 pipeline/out/
 game/public/world.glb
+game/public/basis/
+game/public/collision.bin
+pipeline/.venv/
+pipeline/src/__pycache__/

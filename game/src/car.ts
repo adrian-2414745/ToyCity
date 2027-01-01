@@ -1,15 +1,9 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { BoxGeometry, Mesh, MeshStandardMaterial, Vector3, type Scene } from 'three/webgpu';
+import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Scene } from 'three/webgpu';
 
 const SIZE = { x: 0.45, y: 0.15, z: 0.25 };
-const GEAR_SPEED = 8;
-const MAX_GEAR = 6;
-const REVERSE_SPEED = 4;
-const TURN_RATE = 2;
-const MARGIN = 0.01;
-const CHUNK = 0.05;
-const SLIDE_ANGLES = [0.3, 0.6, 0.9, 1.2, 1.5];
-const RIDE_HEIGHT = SIZE.y / 2 + 0.02;
+const SPEEDS = [3, 5, 7, 9, 11, 13];
+const RIDE_HEIGHT = 0.222;
 
 const gearEl = document.createElement('div');
 gearEl.style.cssText =
@@ -18,7 +12,7 @@ document.body.appendChild(gearEl);
 
 let gear = 1;
 function showGear(): void {
-  gearEl.textContent = `gear ${gear.toString()}  ${(gear * GEAR_SPEED).toString()} m/s`;
+  gearEl.textContent = `gear ${gear.toString()}  ${String(SPEEDS[gear - 1])} m/s`;
 }
 showGear();
 
@@ -26,7 +20,7 @@ const keys = new Set<string>();
 window.addEventListener('keydown', (e) => {
   keys.add(e.code);
   if (e.repeat) return;
-  if (e.code === 'BracketRight' && gear < MAX_GEAR) gear++;
+  if (e.code === 'BracketRight' && gear < SPEEDS.length) gear++;
   else if (e.code === 'BracketLeft' && gear > 1) gear--;
   else return;
   showGear();
@@ -40,64 +34,50 @@ function down(...codes: string[]): boolean {
   return codes.some((c) => keys.has(c));
 }
 
-function yawRotation(yaw: number): RAPIER.Rotation {
-  return { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) };
-}
-
 export class Car {
   readonly mesh: Mesh;
   readonly position = new Vector3();
   yaw = 0;
-  private prevX: number;
-  private prevZ: number;
-  private prevYaw = 0;
+  private readonly previous = new Vector3();
+  private readonly previousRotation = new Quaternion();
+  private readonly forward = new Vector3();
+  private readonly rotation = new Quaternion();
   private readonly body: RAPIER.RigidBody;
-  private readonly collider: RAPIER.Collider;
-  private readonly start: [number, number];
-  private readonly world: RAPIER.World;
-  private readonly probe = new RAPIER.Cuboid(SIZE.x / 2 + MARGIN, SIZE.y / 2, SIZE.z / 2 + MARGIN);
+  private readonly vehicle: RAPIER.DynamicRayCastVehicleController;
 
-  constructor(scene: Scene, world: RAPIER.World, start: [number, number]) {
-    this.start = start;
-    this.world = world;
-    this.prevX = start[0];
-    this.prevZ = start[1];
+  constructor(scene: Scene, world: RAPIER.World, private readonly start: [number, number],
+    private readonly support: Set<number>) {
     this.mesh = new Mesh(new BoxGeometry(SIZE.x, SIZE.y, SIZE.z), new MeshStandardMaterial({ color: 0xd8342c }));
     this.mesh.castShadow = true;
     scene.add(this.mesh);
-    this.body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(start[0], RIDE_HEIGHT, start[1]),
-    );
-    this.collider = world.createCollider(RAPIER.ColliderDesc.cuboid(SIZE.x / 2, SIZE.y / 2, SIZE.z / 2), this.body);
-    this.sync(1);
+    this.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).setAngularDamping(4));
+    world.createCollider(RAPIER.ColliderDesc.cuboid(SIZE.x / 2, SIZE.y / 2, SIZE.z / 2).setMass(2).setFriction(0.3), this.body);
+    world.createCollider(RAPIER.ColliderDesc.cuboid(0.02, 0.015, SIZE.z / 2)
+      .setTranslation(0.24, -0.06, 0).setDensity(0), this.body);
+    this.vehicle = world.createVehicleController(this.body);
+    this.vehicle.indexUpAxis = 1;
+    this.vehicle.setIndexForwardAxis = 0;
+    for (const x of [0.23, -0.19]) {
+      for (const z of [-0.12, 0.12]) {
+        const i = this.vehicle.numWheels();
+        this.vehicle.addWheel({ x, y: 0, z }, { x: 0, y: -1, z: 0 }, { x: 0, y: 0, z: 1 }, 0.15, 0.08);
+        this.vehicle.setWheelSuspensionStiffness(i, 80);
+        this.vehicle.setWheelSuspensionCompression(i, 4);
+        this.vehicle.setWheelSuspensionRelaxation(i, 4);
+        this.vehicle.setWheelMaxSuspensionTravel(i, 0.14);
+      }
+    }
+    this.reset();
   }
 
   reset(): void {
-    this.yaw = 0;
-    this.prevYaw = 0;
-    this.prevX = this.start[0];
-    this.prevZ = this.start[1];
-    this.body.setTranslation({ x: this.start[0], y: RIDE_HEIGHT, z: this.start[1] }, true);
-    this.body.setRotation(yawRotation(0), true);
-  }
-
-  private free(x: number, z: number, rot: RAPIER.Rotation): boolean {
-    const pos = { x, y: RIDE_HEIGHT, z };
-    return !this.world.intersectionWithShape(pos, rot, this.probe, undefined, undefined, this.collider);
-  }
-
-  private slide(x: number, z: number, dx: number, dz: number, rot: RAPIER.Rotation): [number, number] | null {
-    if (this.free(x + dx, z + dz, rot)) return [dx, dz];
-    for (const a of SLIDE_ANGLES) {
-      const c = Math.cos(a);
-      for (const s of [1, -1]) {
-        const sn = Math.sin(a * s);
-        const vx = (dx * c - dz * sn) * c;
-        const vz = (dx * sn + dz * c) * c;
-        if (this.free(x + vx, z + vz, rot)) return [vx, vz];
-      }
-    }
-    return null;
+    this.previous.set(this.start[0], RIDE_HEIGHT, this.start[1]);
+    this.previousRotation.identity();
+    this.body.setTranslation(this.previous, true);
+    this.body.setRotation(this.previousRotation, true);
+    this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.sync(1);
   }
 
   step(dt: number): void {
@@ -105,44 +85,29 @@ export class Car {
       this.reset();
       return;
     }
-    const p = this.body.translation();
-    this.prevX = p.x;
-    this.prevZ = p.z;
-    this.prevYaw = this.yaw;
-    let speed = 0;
-    if (down('KeyW')) speed = gear * GEAR_SPEED;
-    else if (down('KeyS')) speed = -REVERSE_SPEED;
-    let turn = 0;
-    if (down('KeyA')) turn += 1;
-    if (down('KeyD')) turn -= 1;
-
-    const rot = yawRotation(this.yaw);
-    const n = Math.ceil((Math.abs(speed) * dt) / CHUNK);
-    const dx = (Math.cos(this.yaw) * speed * dt) / n;
-    const dz = (-Math.sin(this.yaw) * speed * dt) / n;
-    let x = p.x;
-    let z = p.z;
-    for (let i = 0; i < n; i++) {
-      const v = this.slide(x, z, dx, dz, rot);
-      if (!v) break;
-      x += v[0];
-      z += v[1];
+    this.previous.copy(this.body.translation());
+    this.previousRotation.copy(this.body.rotation());
+    this.forward.set(1, 0, 0).applyQuaternion(this.previousRotation);
+    const speed = this.forward.dot(this.body.linvel());
+    const direction = Number(down('KeyW')) - Number(down('KeyS'));
+    const limit = direction < 0 ? 3 : (SPEEDS[gear - 1] ?? 3);
+    const brake = direction !== 0 && (speed * direction < -0.1 || speed * direction > limit + 0.1);
+    const force = !brake && speed * direction < limit ? direction * 4 : 0;
+    const steer = (Number(down('KeyA')) - Number(down('KeyD'))) * 0.45;
+    for (let i = 0; i < 4; i++) {
+      this.vehicle.setWheelSteering(i, i < 2 ? steer : 0);
+      this.vehicle.setWheelEngineForce(i, i >= 2 ? force : 0);
+      this.vehicle.setWheelBrake(i, brake ? 0.35 : 0);
     }
-    this.body.setNextKinematicTranslation({ x, y: RIDE_HEIGHT, z });
-
-    const yaw = this.yaw + turn * TURN_RATE * dt;
-    const next = yawRotation(yaw);
-    if (turn !== 0 && this.free(x, z, next)) {
-      this.yaw = yaw;
-      this.body.setNextKinematicRotation(next);
-    }
+    this.vehicle.updateVehicle(dt, undefined, undefined, (collider) => this.support.has(collider.handle));
   }
 
   sync(alpha: number): void {
-    const p = this.body.translation();
-    const a = 1 - alpha;
-    this.position.set(this.prevX * a + p.x * alpha, RIDE_HEIGHT, this.prevZ * a + p.z * alpha);
+    this.position.copy(this.previous).lerp(this.body.translation(), alpha);
+    this.rotation.copy(this.body.rotation());
     this.mesh.position.copy(this.position);
-    this.mesh.rotation.set(0, this.prevYaw * a + this.yaw * alpha, 0);
+    this.mesh.quaternion.copy(this.previousRotation).slerp(this.rotation, alpha);
+    this.forward.set(1, 0, 0).applyQuaternion(this.mesh.quaternion);
+    this.yaw = Math.atan2(-this.forward.z, this.forward.x);
   }
 }

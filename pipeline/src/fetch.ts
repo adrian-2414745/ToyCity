@@ -12,9 +12,11 @@ const filters = [
   '["natural"="water"]',
   '["water"]',
   '["landuse"]',
+  '["amenity"="parking"]',
   '["leisure"~"^(park|pitch|playground|garden)$"]',
 ];
-const query = `[out:json][timeout:120];(${filters.map((f) => `way${f}(${b});relation${f}(${b});`).join('')});out geom;`;
+const nodeFilters = ['["highway"="crossing"]', '["kerb"]', '["barrier"="kerb"]'];
+const query = `[out:json][timeout:120];(${filters.map((f) => `way${f}(${b});relation${f}(${b});`).join('')}${nodeFilters.map((f) => `node${f}(${b});`).join('')});out geom;`;
 
 const res = await fetch('https://overpass-api.de/api/interpreter', {
   method: 'POST',
@@ -33,7 +35,7 @@ const add = (k: string): void => {
 };
 for (const e of data.elements) {
   const t = e.tags ?? {};
-  for (const key of ['building', 'building:part', 'highway', 'water', 'landuse', 'leisure']) {
+  for (const key of ['building', 'building:part', 'highway', 'water', 'landuse', 'leisure', 'kerb', 'barrier']) {
     const v = t[key];
     if (v !== undefined) {
       add(key);

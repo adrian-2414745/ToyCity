@@ -10,3 +10,7 @@ export function project(lat: number, lon: number): { x: number; y: number } {
   const [x, y] = converter.forward([lon, lat]);
   return { x, y };
 }
+
+export function unproject(x: number, y: number): number[] {
+  return converter.inverse([x, y]);
+}

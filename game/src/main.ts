@@ -51,12 +51,12 @@ const camera = createCamera();
 await RAPIER.init();
 const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
 physics.timestep = STEP;
-
-const { start } = await loadWorld('/world.glb', scene, physics);
-const car = new Car(scene, physics, start);
-updateCamera(camera, car.position, car.yaw, 0, true);
+physics.maxCcdSubsteps = 8;
 
 await renderer.init();
+const { start, support } = await loadWorld('/world.glb', scene, physics, renderer);
+const car = new Car(scene, physics, start, support);
+updateCamera(camera, car.position, car.yaw, 0, true);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -77,7 +77,7 @@ void renderer.setAnimationLoop((time) => {
     acc -= STEP;
   }
   car.sync(acc / STEP);
-  updateCamera(camera, car.position, car.mesh.rotation.y, dt);
+  updateCamera(camera, car.position, car.yaw, dt);
   sun.position.set(car.position.x + 40, car.position.y + 80, car.position.z + 30);
   sun.target.position.copy(car.position);
   renderer.render(scene, camera);

@@ -1,17 +1,9 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { Box3, Mesh, MeshStandardMaterial, Vector3, type Object3D, type Scene } from 'three/webgpu';
+import { Box3, Mesh, Vector3, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const COLOURS: Record<string, number> = {
-  ground: 0x9a9a8e,
-  buildings: 0xe4ddd0,
-  roads: 0x4a4a4f,
-  footways: 0xb8b2a6,
-  water: 0x4a86c5,
-  parks: 0x6fa655,
-  pitches: 0x8cc070,
-};
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 
 const WALL_HEIGHT = 2;
 const WALL_THICKNESS = 1;
@@ -19,19 +11,11 @@ const WALL_THICKNESS = 1;
 export interface LoadedWorld {
   start: [number, number];
   bounds: Box3;
+  support: Set<number>;
 }
 
 function isMesh(obj: Object3D): obj is Mesh {
   return obj instanceof Mesh;
-}
-
-function category(obj: Object3D): string | undefined {
-  let o: Object3D | null = obj;
-  while (o) {
-    if (o.name in COLOURS) return o.name;
-    o = o.parent;
-  }
-  return undefined;
 }
 
 function addTrimesh(world: RAPIER.World, mesh: Mesh): void {
@@ -54,33 +38,44 @@ function addBox(world: RAPIER.World, hx: number, hy: number, hz: number, x: numb
   world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z));
 }
 
-export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World): Promise<LoadedWorld> {
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(url);
+async function loadCollision(physics: RAPIER.World): Promise<Set<number>> {
+  const response = await fetch('/collision.bin');
+  if (!response.ok) throw new Error(`collision.bin: HTTP ${String(response.status)}`);
+  const data = await response.arrayBuffer();
+  const header = new DataView(data);
+  const support = new Set<number>();
+  let offset = 0;
+  for (let group = 0; group < 4; group++) {
+    const vertexCount = header.getUint32(offset, true);
+    const indexCount = header.getUint32(offset + 4, true);
+    offset += 8;
+    const vertices = new Float32Array(data, offset, vertexCount);
+    offset += vertexCount * 4;
+    const indices = new Uint32Array(data, offset, indexCount);
+    offset += indexCount * 4;
+    if (indices.length === 0) continue;
+    const collider = physics.createCollider(RAPIER.ColliderDesc.trimesh(vertices, indices));
+    if (group < 3) support.add(collider.handle);
+  }
+  return support;
+}
+
+export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World,
+  renderer: WebGPURenderer): Promise<LoadedWorld> {
+  const textures = new KTX2Loader().setTranscoderPath('/basis/').detectSupport(renderer);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textures);
+  const [gltf, support] = await Promise.all([loader.loadAsync(url).finally(() => { textures.dispose(); }), loadCollision(physics)]);
   const root = gltf.scene;
   scene.add(root);
   root.updateMatrixWorld(true);
 
   const bounds = new Box3();
-  const materials = new Map<string, MeshStandardMaterial>();
   root.traverse((obj) => {
     if (!isMesh(obj)) return;
-    const name = category(obj);
-    if (!name) {
-      console.warn(`world.glb: unknown mesh ${obj.name}`);
-      return;
-    }
-    let mat = materials.get(name);
-    if (!mat) {
-      mat = new MeshStandardMaterial({ color: COLOURS[name], roughness: 0.9, metalness: 0 });
-      materials.set(name, mat);
-    }
-    obj.material = mat;
     obj.receiveShadow = true;
-    obj.castShadow = name === 'buildings';
-    if (name === 'buildings') addTrimesh(physics, obj);
-    if (name === 'ground') bounds.expandByObject(obj);
+    obj.castShadow = obj.name === 'buildings';
+    if (obj.name === 'buildings') addTrimesh(physics, obj);
+    if (obj.name === 'ground') bounds.expandByObject(obj);
   });
 
   if (bounds.isEmpty()) throw new Error('world.glb: ground mesh missing');
@@ -91,7 +86,6 @@ export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World
   const hz = size.z / 2;
   const t = WALL_THICKNESS / 2;
   const h = WALL_HEIGHT / 2;
-  addBox(physics, hx, 1, hz, c.x, -1, c.z);
   addBox(physics, hx + WALL_THICKNESS, h, t, c.x, h, bounds.min.z - t);
   addBox(physics, hx + WALL_THICKNESS, h, t, c.x, h, bounds.max.z + t);
   addBox(physics, t, h, hz + WALL_THICKNESS, bounds.min.x - t, h, c.z);
@@ -103,5 +97,5 @@ export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World
     Array.isArray(s) && typeof s[0] === 'number' && typeof s[1] === 'number' ? [s[0], s[1]] : [c.x, c.z];
   if (start[0] === c.x && start[1] === c.z) console.warn('world.glb: extras.start missing, using centre');
 
-  return { start, bounds };
+  return { start, bounds, support };
 }

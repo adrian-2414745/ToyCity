@@ -10,6 +10,7 @@ export interface OverpassWay {
   id: number;
   tags?: Tags;
   geometry?: LatLon[];
+  nodes?: number[];
 }
 
 export interface OverpassMember {
@@ -26,7 +27,7 @@ export interface OverpassRelation {
   members: OverpassMember[];
 }
 
-export interface OverpassNode {
+export interface OverpassNode extends LatLon {
   type: 'node';
   id: number;
   tags?: Tags;
@@ -49,6 +50,7 @@ export interface Line {
   id: string;
   tags: Tags;
   points: LatLon[];
+  nodes: number[];
 }
 
 const same = (a: LatLon, b: LatLon): boolean => a.lat === b.lat && a.lon === b.lon;
@@ -91,25 +93,28 @@ const areaKeys = ['building', 'landuse', 'leisure', 'water', 'area'];
 function isAreaWay(tags: Tags): boolean {
   if (tags.area === 'no') return false;
   if (tags.highway !== undefined) return tags.area === 'yes';
-  return areaKeys.some((k) => tags[k] !== undefined) || tags.natural === 'water';
+  return areaKeys.some((k) => tags[k] !== undefined) || tags.natural === 'water' || tags.amenity === 'parking';
 }
 
-export function convert(data: OverpassResponse): { polygons: Polygon[]; lines: Line[] } {
+export function convert(data: OverpassResponse): { polygons: Polygon[]; lines: Line[]; points: OverpassNode[] } {
   const polygons: Polygon[] = [];
   const lines: Line[] = [];
+  const points: OverpassNode[] = [];
   for (const e of data.elements) {
     const tags = e.tags ?? {};
     if (e.type === 'way') {
       const g = e.geometry ?? [];
       if (g.length < 2) continue;
       if (isClosed(g) && isAreaWay(tags)) polygons.push({ id: `w${String(e.id)}`, tags, outer: [g], inner: [] });
-      else if (tags.highway !== undefined) lines.push({ id: `w${String(e.id)}`, tags, points: g });
-    } else if (e.type === 'relation' && (tags.type === 'multipolygon' || tags.type === 'building')) {
+      else if (tags.highway !== undefined) lines.push({ id: `w${String(e.id)}`, tags, points: g, nodes: e.nodes ?? [] });
+    } else if (e.type === 'node') {
+      points.push(e);
+    } else if (tags.type === 'multipolygon' || tags.type === 'building') {
       const ways = e.members.filter((m) => m.type === 'way');
       const outer = joinRings(ways.filter((m) => m.role !== 'inner').map((m) => m.geometry ?? []));
       const inner = joinRings(ways.filter((m) => m.role === 'inner').map((m) => m.geometry ?? []));
       if (outer.length > 0) polygons.push({ id: `r${String(e.id)}`, tags, outer, inner });
     }
   }
-  return { polygons, lines };
+  return { polygons, lines, points };
 }
