@@ -270,5 +270,5 @@ export function buildRoads(lines: Line[], nodes: OverpassNode[], parking: PathsD
   );
   const widthPaths = lines.filter((line) => halfWidth(line.tags) !== undefined)
     .map((line) => ({ path: pathOf(line), half: halfWidth(line.tags) ?? 0 }));
-  return { asphalt, concrete, faces, ground, geometry, centre, bridges, widthPaths };
+  return { asphalt, concrete, faces, ground, geometry, centre, bridges, widthPaths, cuts };
 }

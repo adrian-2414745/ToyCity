@@ -16,7 +16,7 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 | Building-type dictionary and photo-referenced materials | Not started; after minimap. Photos as reference only, generated textures; types like bloc 4L type 1, supermarket; generic signage, no logos | | |
 | Rendering realism (sky IBL, AO, shadows, tone mapping) | Not started | | |
 | Road lines and zebras | Done; user checked. `pipeline/src/markings.ts`, one mesh `road_markings` (6,702 triangles), Blender-baked white paint (albedo noise, roughness 0.6), no shadow, no collision. Centre lines on two-way non-service roads with ≥ 2 lanes (missing `lanes` = 2), solid on primary, else dashed 3 m / 6 m; lane lines from `lanes`, `oneway`, `lanes:forward/backward`; skip `lane_markings=no` (15 ways). Lines 0.15 m, zebra bars 0.5 m / gap 0.5 m × 4 m across the carriageway (design values, RO SR 1848-7 not checked). Lines clipped to grade asphalt, cut by other roads' footprints + 1 m, zebras + 1 m and low decks; none on decks. 96 of 97 crossings (302968108 is in a median, not on a road). Painted: centre solid 126 m, dashed 4,081 m, lane 3,387 m, 583 bars (1,159 m²). Main pass 68 → 69 draw calls, +6,702 triangles; +1 in the minimap render. Markings at y 0.04 m (roadY + 0.02) | `2027-01-01-details-survey/survey.md` | |
-| Grass | Not started | | |
+| Grass | Done; user checked, 100 fps / 10 ms. One `ground` glb mesh with two primitives (`ground` bare grey, `grass`) at y 0, so both share one quantization grid; grass = rect − roads, parking, cycleways, sidewalks, footways, crossing ramps, underpass, buildings, water, pitches/playgrounds, low bridge ramps (< 2 m) and landuse industrial/commercial/retail/railway not covered by park/garden/grass/meadow; replaces the `parks` mesh. 1,504,578 m², 23,490 triangles (ground 20,997). Blender bake `grass_*` 2048 px over a 4 m tile (UV = metres / 4): grass, bare earth, leaf litter. Game: `MeshStandardNodeMaterial` blends a second rotated texture sample (uv × 0.37) by world noise and tints worn earth patches (~25 m) and shade (~2 m). Receives shadows, casts none; collision unchanged. Start view: 106 → 106 draw calls (parks −1, grass +1), 3,795,989 → 3,884,477 triangles. `world.glb` 33.4 MB. Screenshots `2027-01-01-grass/` | `2027-01-01-grass/` | |
 | Trees and hedges | Not started | | |
 | Pass 4: landscape | Split into the rows above; remaining: playgrounds, pitch details, embankment. Survey done. Trees, bushes, hedges and plants procedurally generated offline (Blender or own generator), instanced | | |
 | Pass 5: street furniture | Not started; includes parked cars placed randomly along streets (model source to pick: Poly Haven CC0, Poly Pizza CC0/CC-BY, Sketchfab per-model licence) | | |
@@ -102,7 +102,7 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 
 ## Open
 
-- RC car model: user check in a visible window.
+- RC car model: v2 (body clears tyres) in `assets/models/rc-car/`, in the game, commit edad1a7; v1 (original) kept in `assets/models/rc-car-v1/`, used with `MIN_VISUAL_SUSPENSION` 0.01.
 
 ## Later (FIFO: oldest first, add at the end)
 
@@ -110,3 +110,7 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 2. Bridges: piers, railings, proper ramps and interchange detail for the Ciurel decks (area extension).
 3. Sky: more detail, possibly volumetric clouds (current: SkyMesh 2D clouds).
 4. Road markings: edge lines and stop lines.
+5. Ground: parallax occlusion mapping for grass/dirt depth.
+6. Grass tufts: instanced 3D grass near the camera.
+7. Tyre marks: wheel tracks on the ground (decals or a trail texture).
+8. Flying leaves: leaves kicked up when the car passes at speed (particles).

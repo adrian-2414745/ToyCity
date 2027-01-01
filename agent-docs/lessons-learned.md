@@ -33,3 +33,5 @@
 - ez-tree fails at import in Node (needs `document`) -> stub `globalThis.document.createElementNS` and import the ES build
 - Road markings 5 mm above the asphalt were hidden: 16-bit meshopt quantization moved grade asphalt from y 0.02 to 0.0333 (per-mesh grid, ~3 cm steps) while the flat markings mesh kept 0.025 -> put markings at roadY + 0.02 and check decoded vertex y of both meshes in the browser
 - overpass-api.de refused TLS from this machine (ECONNRESET) -> run fetch with OVERPASS_URL=https://overpass.private.coffee/api/interpreter; retry after a 504 'too busy'
+- Two coplanar flat meshes sharing an edge (ground and grass) get separate 16-bit meshopt grids (per-mesh bbox), so shared vertices can shift apart by up to 1.5 cm -> make them primitives of one glTF mesh; the quantization volume is per mesh
+- GLTFLoader renames the child meshes of a multi-primitive mesh, so `obj.name === 'ground'` no longer matches -> find those meshes by material name

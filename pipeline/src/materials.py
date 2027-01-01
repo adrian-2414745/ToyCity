@@ -7,7 +7,7 @@ from typing import Literal, cast
 import bpy
 from bpy.types import (
     Image, Material, Mesh, Node, NodeSocket, NodeSocketColor, NodeSocketFloat, Object,
-    ShaderNodeAmbientOcclusion, ShaderNodeGroup, ShaderNodeMath, ShaderNodeTexImage, ShaderNodeTexNoise, ShaderNodeTree,
+    ShaderNodeAmbientOcclusion, ShaderNodeGroup, ShaderNodeMath, ShaderNodeTexImage, ShaderNodeTexNoise, ShaderNodeTexVoronoi, ShaderNodeTree,
 )
 
 OUT = Path("out").resolve()
@@ -86,21 +86,12 @@ def pack_orm(name: str, rough: Image, ao: Image, width: int, height: int) -> Non
     save(orm)
 
 
-def bake_images(name: str, color: tuple[float, float, float], roughness: float, scale: float) -> None:
-    material = bpy.data.materials.new(name + "_bake")
-    tree = shader_tree(material)
-    tree.nodes.clear()
-    output = tree.nodes.new("ShaderNodeOutputMaterial")
-    shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
-    emission = tree.nodes.new("ShaderNodeEmission")
+def torus(tree: ShaderNodeTree) -> tuple[NodeSocket, NodeSocket]:
     uv = tree.nodes.new("ShaderNodeTexCoord")
     separate = tree.nodes.new("ShaderNodeSeparateXYZ")
     connect(tree, socket_out(uv, "UV"), separate, "Vector")
-    noise = cast(ShaderNodeTexNoise, tree.nodes.new("ShaderNodeTexNoise"))
-    noise.noise_dimensions = "4D"
-    number(noise, "Scale", scale)
-    number(noise, "Detail", 2.0)
-    torus = tree.nodes.new("ShaderNodeCombineXYZ")
+    combine = tree.nodes.new("ShaderNodeCombineXYZ")
+    w = socket_out(combine, 0)
     for coordinate, channel, operation in zip(
         ("X", "X", "Y", "Y"), ("X", "Y", "Z", "W"), ("COSINE", "SINE", "COSINE", "SINE"), strict=True
     ):
@@ -111,8 +102,131 @@ def bake_images(name: str, color: tuple[float, float, float], roughness: float, 
         wave = cast(ShaderNodeMath, tree.nodes.new("ShaderNodeMath"))
         wave.operation = operation
         tree.links.new(socket_out(angle, 0), socket_in(wave, 0))
-        connect(tree, socket_out(wave, 0), noise if channel == "W" else torus, channel)
-    connect(tree, socket_out(torus, 0), noise, "Vector")
+        if channel == "W":
+            w = socket_out(wave, 0)
+        else:
+            connect(tree, socket_out(wave, 0), combine, channel)
+    return socket_out(combine, 0), w
+
+
+def torus_noise(tree: ShaderNodeTree, coords: tuple[NodeSocket, NodeSocket], scale: float, detail: float) -> Node:
+    noise = cast(ShaderNodeTexNoise, tree.nodes.new("ShaderNodeTexNoise"))
+    noise.noise_dimensions = "4D"
+    number(noise, "Scale", scale)
+    number(noise, "Detail", detail)
+    connect(tree, coords[0], noise, "Vector")
+    connect(tree, coords[1], noise, "W")
+    return noise
+
+
+def math(tree: ShaderNodeTree, operation: str, a: NodeSocket | float, b: NodeSocket | float,
+         c: NodeSocket | float | None = None) -> NodeSocket:
+    node = cast(ShaderNodeMath, tree.nodes.new("ShaderNodeMath"))
+    setattr(node, "operation", operation)
+    node.use_clamp = True
+    for index, value in enumerate((a, b, c)):
+        if isinstance(value, NodeSocket):
+            tree.links.new(value, socket_in(node, index))
+        elif value is not None:
+            number(node, index, value)
+    return socket_out(node, 0)
+
+
+def band(tree: ShaderNodeTree, value: NodeSocket, low: float, high: float) -> NodeSocket:
+    node = tree.nodes.new("ShaderNodeMapRange")
+    setattr(node, "interpolation_type", "SMOOTHSTEP")
+    tree.links.new(value, socket_in(node, "Value"))
+    number(node, "From Min", low)
+    number(node, "From Max", high)
+    return socket_out(node, 0)
+
+
+def mix(tree: ShaderNodeTree, factor: NodeSocket, a: NodeSocket | tuple[float, float, float],
+        b: NodeSocket | tuple[float, float, float]) -> NodeSocket:
+    node = tree.nodes.new("ShaderNodeMixRGB")
+    tree.links.new(factor, node.inputs[0])
+    for index, value in ((1, a), (2, b)):
+        if isinstance(value, NodeSocket):
+            tree.links.new(value, node.inputs[index])
+        else:
+            cast(NodeSocketColor, node.inputs[index]).default_value = (*value, 1.0)
+    return socket_out(node, 0)
+
+
+GRASS_SIZE = 2048
+
+
+def bake_grass() -> None:
+    material = bpy.data.materials.new("grass_bake")
+    tree = shader_tree(material)
+    tree.nodes.clear()
+    output = tree.nodes.new("ShaderNodeOutputMaterial")
+    shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
+    emission = tree.nodes.new("ShaderNodeEmission")
+    coords = torus(tree)
+    bare = band(tree, socket_out(torus_noise(tree, coords, 2.6, 4.0), "Fac"), 0.54, 0.66)
+    litter_zone = band(tree, socket_out(torus_noise(tree, coords, 1.1, 3.0), "Fac"), 0.4, 0.62)
+    dry = band(tree, socket_out(torus_noise(tree, coords, 3.5, 2.0), "Fac"), 0.5, 0.7)
+    blades = socket_out(torus_noise(tree, coords, 70.0, 6.0), "Fac")
+    grain = socket_out(torus_noise(tree, coords, 30.0, 4.0), "Fac")
+    voronoi = cast(ShaderNodeTexVoronoi, tree.nodes.new("ShaderNodeTexVoronoi"))
+    voronoi.voronoi_dimensions = "4D"
+    number(voronoi, "Scale", 26.0)
+    connect(tree, coords[0], voronoi, "Vector")
+    connect(tree, coords[1], voronoi, "W")
+    leaf_shape = band(tree, socket_out(voronoi, "Distance"), 0.42, 0.3)
+    leaf_pick = band(tree, socket_out(voronoi, "Color"), 0.3, 0.4)
+    leaf = math(tree, "MULTIPLY", math(tree, "MULTIPLY", leaf_shape, leaf_pick), litter_zone)
+    green = mix(tree, blades, (0.025, 0.045, 0.012), (0.09, 0.13, 0.035))
+    grass = mix(tree, math(tree, "MULTIPLY", dry, 0.7), green, (0.15, 0.13, 0.06))
+    earth = mix(tree, grain, (0.06, 0.045, 0.03), (0.14, 0.105, 0.07))
+    ground = mix(tree, bare, grass, earth)
+    leaves = mix(tree, socket_out(voronoi, "Color"), (0.11, 0.07, 0.03), (0.3, 0.2, 0.07))
+    albedo = mix(tree, leaf, ground, leaves)
+    cover = math(tree, "SUBTRACT", 1.0, bare)
+    height = math(tree, "MAXIMUM", math(tree, "MULTIPLY", math(tree, "MULTIPLY", blades, cover), 0.7), math(tree, "MULTIPLY", leaf, 0.6))
+    bump = tree.nodes.new("ShaderNodeBump")
+    number(bump, "Strength", 0.5)
+    number(bump, "Distance", 0.004)
+    connect(tree, height, bump, "Height")
+    connect(tree, socket_out(bump, "Normal"), shader, "Normal")
+    roughness = math(tree, "MULTIPLY_ADD", leaf, -0.15, math(tree, "MULTIPLY_ADD", bare, 0.08, 0.86))
+    ao = math(tree, "MULTIPLY_ADD", height, 0.5, math(tree, "MULTIPLY_ADD", cover, -0.2, 0.9))
+
+    bpy.ops.mesh.primitive_plane_add(size=1)
+    plane = bpy.context.active_object
+    assert plane is not None and isinstance(plane.data, Mesh)
+    plane.data.materials.append(material)
+    target = cast(ShaderNodeTexImage, tree.nodes.new("ShaderNodeTexImage"))
+    tree.nodes.active = target
+
+    def bake(channel: str, source: NodeSocket | None) -> Image:
+        image = bpy.data.images.new(f"grass_{channel}", GRASS_SIZE, GRASS_SIZE, alpha=False)
+        if channel != "albedo":
+            data_space(image)
+        target.image = image
+        if source is None:
+            connect(tree, socket_out(shader, 0), output, "Surface")
+        else:
+            connect(tree, source, emission, "Color")
+            connect(tree, socket_out(emission, 0), output, "Surface")
+        bpy.ops.object.bake(type="NORMAL" if source is None else "EMIT", margin=0)
+        return image
+
+    save(bake("albedo", albedo))
+    save(bake("normal", None))
+    pack_orm("grass", bake("rough", roughness), bake("ao", ao), GRASS_SIZE, GRASS_SIZE)
+    bpy.data.objects.remove(plane, do_unlink=True)
+
+
+def bake_images(name: str, color: tuple[float, float, float], roughness: float, scale: float) -> None:
+    material = bpy.data.materials.new(name + "_bake")
+    tree = shader_tree(material)
+    tree.nodes.clear()
+    output = tree.nodes.new("ShaderNodeOutputMaterial")
+    shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
+    emission = tree.nodes.new("ShaderNodeEmission")
+    noise = torus_noise(tree, torus(tree), scale, 2.0)
     tint = tree.nodes.new("ShaderNodeMixRGB")
     cast(NodeSocketColor, tint.inputs[1]).default_value = (*(c * 0.75 for c in color), 1.0)
     cast(NodeSocketColor, tint.inputs[2]).default_value = (*(c * 1.25 for c in color), 1.0)
@@ -383,11 +497,12 @@ def main() -> None:
         ("roofs", (0.1, 0.1, 0.1), 0.9, 25.0),
     ):
         bake_images(name, color, roughness, scale)
+    bake_grass()
     scene.cycles.samples = 16
     bake_atlas("facade_bloc", BLOC)
     bake_atlas("facade_other", OTHER)
     bpy.ops.import_scene.gltf(filepath=str(OUT / "world.raw.glb"), import_pack_images=True)
-    for name in ("roads", "road_markings", "footways", "curbs", "roofs", "facade_bloc", "facade_other"):
+    for name in ("roads", "road_markings", "footways", "curbs", "roofs", "facade_bloc", "facade_other", "grass"):
         material = bpy.data.materials.get(name)
         if material is not None:
             apply_maps(material, name)

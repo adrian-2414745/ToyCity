@@ -1,5 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { Box3, Mesh, MeshStandardMaterial, Vector3, type Material, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { Box3, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, Vector3, type Material, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { float, luminance, materialColor, mix, mx_fractal_noise_float, mx_noise_float, positionWorld, rotateUV, smoothstep, texture, uv, vec2, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -22,6 +23,21 @@ function isMesh(obj: Object3D): obj is Mesh {
 
 function isStandard(material: Material): material is MeshStandardMaterial {
   return material instanceof MeshStandardMaterial;
+}
+
+function grassMaterial(source: MeshStandardMaterial): MeshStandardNodeMaterial {
+  const material = new MeshStandardNodeMaterial({
+    map: source.map, normalMap: source.normalMap, normalScale: source.normalScale, roughnessMap: source.roughnessMap,
+    metalnessMap: source.metalnessMap, aoMap: source.aoMap, roughness: source.roughness, metalness: source.metalness,
+  });
+  const ground = positionWorld.xz;
+  const base = source.map ? mix(texture(source.map), texture(source.map, rotateUV(uv().mul(0.37), float(1.1), vec2(0))),
+    smoothstep(-0.3, 0.3, mx_noise_float(vec3(ground.mul(0.25), 3)))).rgb : materialColor.rgb;
+  const worn = smoothstep(0.1, 0.55, mx_fractal_noise_float(vec3(ground.mul(0.04), 0), 3));
+  const shade = mx_noise_float(vec3(ground.mul(0.5), 7)).mul(0.15).add(1);
+  const earth = vec3(luminance(base)).mul(vec3(1.45, 1.05, 0.72));
+  material.colorNode = mix(base, earth, worn.mul(0.9)).mul(shade);
+  return material;
 }
 
 function addBox(world: RAPIER.World, hx: number, hy: number, hz: number, x: number, y: number, z: number): void {
@@ -66,12 +82,14 @@ export async function loadWorld(url: string, scene: Scene, physics: RAPIER.World
     obj.receiveShadow = true;
     obj.castShadow = SHADOW_CASTERS.some((prefix) => obj.name.startsWith(prefix));
     const material = obj.material;
-    if (obj.name.startsWith('facade_') && !Array.isArray(material) && isStandard(material)) {
+    if (!Array.isArray(material) && (obj.name.startsWith('facade_') || material.name === 'grass') && isStandard(material)) {
       for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
         if (texture) texture.anisotropy = anisotropy;
       }
     }
-    if (obj.name === 'ground') bounds.expandByObject(obj);
+    if (Array.isArray(material)) return;
+    if (material.name === 'ground' || material.name === 'grass') bounds.expandByObject(obj);
+    if (material.name === 'grass' && isStandard(material)) obj.material = grassMaterial(material);
   });
 
   if (bounds.isEmpty()) throw new Error('world.glb: ground mesh missing');

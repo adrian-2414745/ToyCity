@@ -43,6 +43,9 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **KTX2 / Basis (ETC1S, UASTC)**: GPU-compressed texture format; less GPU memory, fast loading. *ETC1S for colour/ORM, UASTC for normal maps.*
 - **Vertex colour**: a colour stored per vertex, used for tinting. *Per-bloc facade tint (`COLOR_0`).*
 - **Procedural material**: a material computed from math and noise, not from photos. *All our materials; photos only as reference .*
+- **Node material / TSL**: a three.js material whose shading is built from code nodes (Three Shading Language). *Grass colour: texture mixed with noise of the world position.*
+- **Anti-tiling**: hiding texture repetition by mixing a second, rotated and rescaled sample of the same texture using a noise mask. *Grass: 4 m tile plus a 0.37× rotated sample.*
+- **Low-frequency tint**: large-scale colour variation from world-position noise, independent of the texture tile. *Worn earth patches (~25 m) on the grass.*
 
 ## Car
 
