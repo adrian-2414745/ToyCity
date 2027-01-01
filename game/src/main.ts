@@ -16,6 +16,7 @@ import { Car } from './car';
 import { createCamera, updateCamera } from './camera';
 import { updatePerf } from './perf';
 import { Minimap } from './minimap';
+import { Trees } from './trees';
 import './devpanel';
 
 const STEP = 1 / 60;
@@ -33,7 +34,7 @@ renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
 const attribution = document.createElement('div');
-attribution.textContent = '© OpenStreetMap contributors';
+attribution.textContent = '© OpenStreetMap contributors · Canopy height: Meta/WRI (CC BY 4.0)';
 attribution.style.cssText =
   'position:fixed;bottom:6px;left:8px;color:#fff;font:11px sans-serif;text-shadow:0 0 3px #000;pointer-events:none;z-index:5';
 document.body.appendChild(attribution);
@@ -70,8 +71,9 @@ physics.timestep = STEP;
 physics.maxCcdSubsteps = 8;
 
 await renderer.init();
-const [{ start, support }, minimap, carModel] = await Promise.all([loadWorld('/world.glb', scene, physics, renderer),
-  Minimap.load('/buildings.json'), new GLTFLoader().loadAsync('/rc-car.glb')]);
+const [{ start, support }, minimap, carModel, trees] = await Promise.all([loadWorld('/world.glb', scene, physics, renderer),
+  Minimap.load('/buildings.json'), new GLTFLoader().loadAsync('/rc-car.glb'),
+  Trees.load('/trees.glb', '/trees.json', scene, physics, renderer)]);
 const car = new Car(scene, physics, carModel.scene, start, support);
 updateCamera(camera, car.position, car.yaw, 0, true);
 
@@ -97,8 +99,11 @@ void renderer.setAnimationLoop((time) => {
   updateCamera(camera, car.position, car.yaw, dt);
   sun.position.copy(car.position).add(SUN_OFFSET);
   sun.target.position.copy(car.position);
+  trees.update(car.position, dt);
   sky.visible = false;
+  trees.visible = false;
   minimap.update(renderer, scene, car.position, car.yaw, dt);
+  trees.visible = true;
   sky.visible = true;
   sky.position.copy(camera.position);
   renderer.render(scene, camera);

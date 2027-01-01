@@ -318,21 +318,31 @@ export function buildBuildings(polygons: Polygon[], nodes: OverpassNode[], roadC
         quad(height, top, metric(blank, 3, parapet));
 
         if (apartments && !plain && !entrance && e.bays >= 4 && i % 2 === 0) {
-          const a0 = s0 + 0.15, a1 = s1 - 0.15;
+          const a0 = s0 + 0.15, a1 = s1 - 0.15, b0 = a0 + 0.1, b1 = a1 - 0.1, g = -0.05;
+          const cap = (y: number, points: number[][], uv: number[]): void => {
+            mesh.quad(points.map(([s = 0, out = 0]) => at(e, s, out, y)), uv);
+          };
           for (let f = 1; f < levels; f++) {
             const y = plinth + f * floorHeight;
             mesh.color = white;
-            box(mesh, e, [a0 + 0.1, a1 - 0.1, 0, 1, y, y + 0.15], 5, ['top']);
-            box(mesh, e, [a0, a1, 0, 1.1, y, y + 0.15], 5, ['bottom']);
+            box(mesh, e, [a0 + 0.05, a1 - 0.05, g, 1.05, y, y + 0.15], 5, ['top']);
+            box(mesh, e, [a0, a1, g, 1.1, y, y + 0.15], 5, ['bottom']);
             mesh.color = tint;
-            box(mesh, e, [a0, a1, 1, 1.1, y, y + 1], 6, ['front', 'top']);
-            box(mesh, e, [a0 + 0.1, a1 - 0.1, 1, 1.1, y + 0.15, y + 1], 6, ['back']);
-            box(mesh, e, [a0, a0 + 0.1, 0, 1, y, y + 1], 6, ['start', 'end', 'top']);
-            box(mesh, e, [a1 - 0.1, a1, 0, 1, y, y + 1], 6, ['start', 'end', 'top']);
+            box(mesh, e, [a0, a1, 1, 1.1, y, y + 1], 6, ['front']);
+            box(mesh, e, [b0, b1, 1, 1.1, y, y + 1], 6, ['back']);
+            box(mesh, e, [a0, b0, g, 1.1, y, y + 1], 6, ['start']);
+            box(mesh, e, [a0, b0, g, 1, y, y + 1], 6, ['end']);
+            box(mesh, e, [b1, a1, g, 1, y, y + 1], 6, ['start']);
+            box(mesh, e, [b1, a1, g, 1.1, y, y + 1], 6, ['end']);
+            cap(y + 1, [[a0, g], [a0, 1.1], [b0, 1], [b0, g]], metric(6, 1.15, 0.1));
+            cap(y + 1, [[b0, 1], [a0, 1.1], [a1, 1.1], [b1, 1]], metric(6, 0.1, a1 - a0));
+            cap(y + 1, [[b1, g], [b1, 1], [a1, 1.1], [a1, g]], metric(6, 1.15, 0.1));
             stats.balconies++;
             if (hash(wayId, k, i, f, 7) < 0.5) {
               mesh.color = white;
-              box(mesh, e, [a0, a1, 0, 1.1, y + 1, f === levels - 1 ? height : y + floorHeight], 7, ['front', 'start', 'end']);
+              const last = f === levels - 1;
+              box(mesh, e, [a0, a1, g, 1.1, y + 1, last ? height : y + floorHeight], 7,
+                last ? ['front', 'start', 'end', 'top'] : ['front', 'start', 'end']);
               stats.glazed++;
             }
           }

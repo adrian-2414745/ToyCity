@@ -113,19 +113,26 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **Projection (local ENU, tmerc)**: converting lat/lon to flat metres. *Origin at the area centre; x = east, y = up, z = −north.*
 - **ODbL**: the OSM licence; derived geometry must be shared with attribution.
 
+## Vegetation
+
+- **Instancing**: drawing many copies of one mesh in one draw call, each with its own transform. *One `InstancedMesh` per tree variant and material (bark, leaves), split into a shadow-casting set (< 35 m) and a plain set; instance matrices come from `trees.json`, rebucketed every 0.25 s.*
+- **Canopy height model (CHM)**: raster of tree heights from satellite or lidar. *Meta/WRI 1 m tile `120322103.tif`; `pnpm canopy` writes `data/tree-peaks.json`.*
+- **Local maxima / peak detection**: finding pixels higher than all neighbours in a window, one per tree crown. *7 × 7 px (6 m) window, ≥ 4 m, then 4 m minimum spacing: 7,389 peaks.*
+- **Scatter / placement rules**: distributing objects by rules (spacing, random offset, exclusion zones). *Peaks on buildings, water, pitches, decks dropped; peaks on pavement moved ≤ 3 m to grass with 0.75 m clearance; species by zone and position hash.*
+- **Weber-Penn tree model**: parametric tree growth (levels of branches, angles, taper). *Sapling Tree Gen in headless Blender, 4 species × 2 variants.*
+- **Alpha cutout (leaf cards)**: flat quads with a leaf texture where transparent pixels are discarded (alpha test), drawn double-sided. *Leaf clusters rendered in Blender to a 2 × 2 RGBA atlas; `alphaTest` 0.5 with alpha to coverage.*
+- **Alpha to coverage**: with MSAA, turns alpha-tested edges into partial coverage so cutouts are antialiased. *Leaf material.*
+- **Spherical (crown) normals**: leaf-card normals pointing out from the crown centre so a crown shades like one soft volume. *Set in Blender; the game uses the geometry normal on both sides (`normalViewGeometry`).*
+- **Draw distance cap**: hiding objects beyond a radius to keep cost bounded. *Trees beyond 500 m hidden (`DRAW_RADIUS`).*
+
 # Not yet
 
 ## Planned
 
-- **Instancing**: drawing many copies of one mesh in one draw call. *Trees, benches, lamps, parked cars.*
 - **Decal (textured)**: a thin textured layer on top of a surface. *Cracks, worn paint, arrows (road lines are plain meshes now).*
-- **Impostor / billboard**: a flat picture of a 3D object that faces the camera, used far away. *Distant trees.*
+- **Impostor / billboard**: a flat picture of a 3D object that faces the camera, used far away. *Distant trees (trees stage 2).*
 - **Post-processing / AO**: effects applied to the finished image; ambient occlusion darkens corners. *Rendering realism step.*
 - **IBL (image-based lighting)**: lighting the scene from an image of the sky. *Rendering realism step.*
-- **L-system / space colonization / Weber-Penn**: algorithms that grow tree shapes.
-- **Alpha cutout (leaf cards)**: flat quads with a leaf texture where transparent pixels are discarded.
-- **Scatter / placement rules**: distributing objects by rules (spacing, random offset, exclusion zones).
-- **Canopy height model**: raster of tree heights from satellite or lidar. *Meta/WRI 1 m data, being surveyed.*
 - **Volumetric clouds**: 3D clouds rendered through a volume, not a flat layer. *Later list.*
 
 ## Known but not used

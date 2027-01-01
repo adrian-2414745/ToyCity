@@ -10,12 +10,14 @@
     "fetch": "pnpm --filter pipeline run fetch",
     "generate": "pnpm --filter pipeline generate",
     "optimize": "pnpm --filter pipeline optimize",
-    "world": "pnpm generate && pnpm bake && pnpm optimize && pnpm car",
+    "world": "pnpm generate && pnpm bake && pnpm trees && pnpm optimize && pnpm car",
     "car": "pnpm --filter pipeline car",
     "dev": "pnpm --filter game dev",
     "typecheck": "pnpm --filter pipeline --filter game typecheck",
     "lint": "pnpm --filter pipeline --filter game lint",
-    "bake": "pnpm --filter pipeline bake"
+    "bake": "pnpm --filter pipeline bake",
+    "canopy": "pnpm --filter pipeline canopy",
+    "trees": "pnpm --filter pipeline trees"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

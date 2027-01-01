@@ -514,4 +514,5 @@ def main() -> None:
                               export_vertex_color="ACTIVE")
 
 
-main()
+if __name__ == "__main__":
+    main()

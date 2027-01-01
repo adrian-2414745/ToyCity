@@ -12,6 +12,7 @@ import type { Shape } from './geometry';
 import { buildRoads } from './roads';
 import { buildFence } from './fence';
 import { buildMarkings } from './markings';
+import { placeTrees, species } from './trees';
 import { centre, unproject } from './project';
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -57,6 +58,15 @@ grass.uv = grass.uv.map((v) => v / 4);
 const groundRender = flatMesh(op(ClipType.Difference, [rectPath], [...roads.cuts.map(positive), ...shapePaths(grassShapes)]), 0);
 const grassArea = grassShapes.reduce((sum, { outer, holes }) => sum + areaD(outer) + holes.reduce((h, ring) => h + areaD(ring), 0), 0);
 const ground = roads.ground;
+
+const surface = (...names: string[]): Shape[] => roads.geometry.filter(({ name }) => names.includes(name)).flatMap(({ shapes }) => shapes);
+const canopy = JSON.parse(await readFile(root('data/tree-peaks.json'), 'utf8')) as { peaks: number[][] };
+const trees = placeTrees(canopy.peaks, {
+  drop: [...buildings.features.flatMap(({ shapes }) => shapes), ...waterShapes, ...pitchShapes, ...surface('bridges')],
+  hard: surface('sidewalks', 'footways', 'crossing-ramps', 'underpass', 'crossing-ways'),
+  asphalt: surface('roads', 'parking', 'cycleways'),
+  apartments: buildings.features.filter(({ tags }) => tags.building === 'apartments').flatMap(({ shapes }) => shapes),
+});
 
 let start = [0, 0];
 let best = Infinity;
@@ -143,6 +153,11 @@ const collision = [ground, roads.asphalt, roads.concrete, blocking].map(({ posit
   return Buffer.concat([header, Buffer.from(Float32Array.from(vertices).buffer), Buffer.from(Uint32Array.from(indices).buffer)]);
 });
 await writeFile(root('pipeline/out/collision.bin'), Buffer.concat(collision));
+await writeFile(root('pipeline/out/trees.json'), JSON.stringify({
+  variants: species.flatMap((s) => [`${s}_a`, `${s}_b`]),
+  fields: ['x', 'z', 'variant', 'height', 'crown radius', 'yaw'],
+  trees: trees.trees,
+}));
 
 const multiPolygon = (shapes: Shape[]) => ({
   type: 'MultiPolygon',
@@ -175,5 +190,6 @@ console.log(`buildings ${JSON.stringify(buildings.stats)}`);
 console.log(`bridges ${JSON.stringify(roads.bridges.stats)}`);
 console.log(`fence ${JSON.stringify(fence.stats)}`);
 console.log(`markings ${JSON.stringify(markings.stats)}`);
+console.log(`trees ${JSON.stringify(trees.stats)} ${JSON.stringify(trees.counts)}`);
 console.log(`collision triangles ${JSON.stringify([ground, roads.asphalt, roads.concrete, blocking].map(({ positions }) => positions.length / 9))}`);
 console.log(`wrote ${out}`);

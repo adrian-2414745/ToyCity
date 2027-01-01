@@ -44,7 +44,8 @@ Updated 2027-01-01. OSM = `data/osm.json` snapshot for the 2 × 2 km bbox.
 | Water, fence | OSM water outlines | 1 m fence along outlines, gaps at road/path crossings | Built |
 | Road lines, zebras | OSM `lanes`, `oneway`, `lanes:forward/backward`, crossing nodes | Zebras at all 97 crossings; skip `lane_markings=no` | In progress |
 | Grass | Rule | Open ground not road, sidewalk, building, water or industrial/commercial/retail/railway land | Planned |
-| Trees | Meta/WRI 1 m canopy height (CC BY 4.0), peaks (~5,800) | Peaks on buildings removed. OSM has 0 trees | Planned |
+| Trees | Meta/WRI 1 m canopy height (CC BY 4.0), tile `120322103.tif` (imagery 2019-02-19) → `data/tree-peaks.json` (7,389 peaks: 6 m window, ≥ 4 m, 4 m spacing) | Drop on buildings, water, pitches, bridge decks (1,594); trunks need 0.75 m clear grass, pavement peaks moved ≤ 3 m or dropped; 5,772 trees. Species: street (≤ 6 m from asphalt) poplar-weighted, bloc (≤ 20 m from apartments) linden-weighted, else locust-weighted; variant, yaw by position hash; height = peak × 1.3 (poplar 1.5), clamped per species. OSM has 0 trees | Stage 1 built (full meshes ≤ 500 m); minimap trees next, billboards only if < 60 fps |
+| Hedges | Rule | Outer edge of sidewalks bordering grass in residential blocs, gaps at paths and crossings | Planned (trees stage 3) |
 | Road signs | OSM signal / give-way nodes (few) | Rules at crossings and junctions; own drawn faces | Planned |
 | Benches, lamps, bins | OSM (12 benches, 4 bins, 3 lamps) | Mostly rules; Mapillary optional. Decide later | Later |
 | Parked cars | None | Rules along residential streets and in parking areas. Decide later | Later |

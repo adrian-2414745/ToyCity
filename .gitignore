@@ -8,3 +8,6 @@ game/public/buildings.json
 game/public/rc-car.glb
 pipeline/.venv/
 pipeline/src/__pycache__/
+pipeline/cache/
+game/public/trees.glb
+game/public/trees.json

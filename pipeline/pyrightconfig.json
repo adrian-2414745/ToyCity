@@ -1,5 +1,5 @@
 {
-  "include": ["src/materials.py"],
+  "include": ["src/materials.py", "src/trees.py"],
   "typeCheckingMode": "strict",
   "pythonVersion": "3.13",
   "venvPath": ".",
