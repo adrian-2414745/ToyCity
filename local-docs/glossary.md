@@ -28,7 +28,7 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **Shadow map**: a depth image from the sun used to draw shadows. *One directional sun shadow following the car.*
 - **Render target**: drawing into an off-screen image instead of the screen. *Minimap renders into a 160 × 160 target at 10 Hz.*
 - **Orthographic camera**: a camera without perspective (parallel lines stay parallel). *Minimap top-down view; car model comparison renders.*
-- **Frustum culling (per instance)**: skipping objects outside the camera's view volume (frustum); per instance means each copy of an instanced mesh is tested, not the whole mesh. *Trees: 50 m cell grid, then each tree's bounding sphere, against the view widened by 8° per side; visible trees are written into the instance buffers.*
+- **Frustum culling (per instance)**: skipping objects outside the camera's view volume (frustum); per instance means each copy of an instanced mesh is tested, not the whole mesh. Does nothing for merged whole-world meshes (tiling would enable it). *Trees: 50 m cell grid, then each tree's bounding sphere, against the view widened by 8° per side; visible trees are written into the instance buffers.*
 - **Screen-space quad**: a rectangle drawn directly on screen, used to show an image. *The minimap image each frame.*
 
 ## Materials and textures
@@ -43,7 +43,11 @@ Term: meaning. *Italic*: where ToyCity uses it.
 - **Texture atlas**: many small images packed into one texture. *Window bay atlas for blocs.*
 - **KTX2 / Basis (ETC1S, UASTC)**: GPU-compressed texture format; less GPU memory, fast loading. *ETC1S for colour/ORM, UASTC for normal maps.*
 - **Vertex colour**: a colour stored per vertex, used for tinting. *Per-bloc facade tint (`COLOR_0`).*
-- **Procedural material**: a material computed from math and noise, not from photos. *All our materials; photos only as reference .*
+- **Procedural material**: a material computed from math and noise, not from photos. *All materials except road asphalt; photos only as reference.*
+- **Scanned (photoscanned) texture**: PBR maps captured from a real surface, sold or shared as a tiling set. *Road asphalt: Poly Haven `asphalt_pit_lane` (CC0), 2K diff / nor_gl / arm.*
+- **Tile size / UV scaling**: the real-world size one texture repeat covers; metre UVs are divided by it. *Asphalt 2 m, grass 4 m.*
+- **Mipmaps**: smaller pre-filtered copies of a texture used for distant or angled pixels; stops shimmer but blurs.
+- **Anisotropic filtering**: samples a texture along the stretched direction at grazing angles, so ground far from a low camera stays sharp instead of blurring. *8× on roads, sidewalks, curbs, markings, grass and facades.*
 - **Node material / TSL**: a three.js material whose shading is built from code nodes (Three Shading Language). *Grass colour: texture mixed with noise of the world position.*
 - **Anti-tiling**: hiding texture repetition by mixing a second, rotated and rescaled sample of the same texture using a noise mask. *Grass: 4 m tile plus a 0.37× rotated sample.*
 - **Low-frequency tint**: large-scale colour variation from world-position noise, independent of the texture tile. *Worn earth patches (~25 m) on the grass.*
@@ -118,7 +122,7 @@ Term: meaning. *Italic*: where ToyCity uses it.
 
 - **Instancing**: drawing many copies of one mesh in one draw call, each with its own transform. *One `InstancedMesh` per tree variant and material (bark, leaves), split into a shadow-casting set (< 35 m) and a plain set; instance matrices come from `trees.json`, rebucketed every 0.25 s.*
 - **Canopy height model (CHM)**: raster of tree heights from satellite or lidar. *Meta/WRI 1 m tile `120322103.tif`; `pnpm canopy` writes `data/tree-peaks.json`.*
-- **Local maxima / peak detection**: finding pixels higher than all neighbours in a window, one per tree crown. *7 × 7 px (6 m) window, ≥ 4 m, then 4 m minimum spacing: 7,389 peaks.*
+- **Local maxima / peak detection**: finding pixels higher than all neighbours in a window, one per tree crown. *7 × 7 px (6 m) window, ≥ 4 m, then 3 m minimum spacing: 11,538 peaks, 8,783 trees.*
 - **Scatter / placement rules**: distributing objects by rules (spacing, random offset, exclusion zones). *Peaks on buildings, water, pitches, decks dropped; peaks on pavement moved ≤ 3 m to grass with 0.75 m clearance; species by zone and position hash.*
 - **Weber-Penn tree model**: parametric tree growth (levels of branches, angles, taper). *Sapling Tree Gen in headless Blender, 4 species × 2 variants.*
 - **Alpha cutout (leaf cards)**: flat quads with a leaf texture where transparent pixels are discarded (alpha test), drawn double-sided. *Leaf clusters rendered in Blender to a 2 × 2 RGBA atlas; `alphaTest` 0.5 with alpha to coverage.*
@@ -138,7 +142,6 @@ Term: meaning. *Italic*: where ToyCity uses it.
 
 ## Known but not used
 
-- **Culling (frustum culling)**: skipping objects outside the camera view. *Does nothing for merged whole-world meshes; tiling would enable it.*
 - **Tiling / chunks**: splitting the world into grid cells so parts can be culled or streamed. *Deferred; the fallback if fps drops.*
 - **LOD (level of detail)**: simpler versions of a model used far from the camera. *Not used yet.*
 - **Rigging / bones / skinning**: a skeleton that deforms a mesh. *Not used; no deforming parts.*
