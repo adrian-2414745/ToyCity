@@ -11,7 +11,7 @@ import { bottom, left, right, top } from './geometry';
 const TILE = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/120322103.tif';
 const MIN_HEIGHT = 4;
 const WINDOW = 3;
-const SPACING = 4;
+const SPACING = 3;
 const R = 6378137;
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));

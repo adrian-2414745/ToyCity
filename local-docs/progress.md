@@ -1,6 +1,6 @@
 # Progress: ToyCity
 
-Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-data-sources/data-plan.md`.
+Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Performance: `performance-optimisations.md`. Decisions: `2027-01-01-3d-data-sources/data-plan.md`.
 
 | Step | Status | Docs | Commit |
 |---|---|---|---|
@@ -117,3 +117,5 @@ Plan: `2027-01-01-3d-data-sources/detail-passes.md`. Decisions: `2027-01-01-3d-d
 7. Tyre marks: wheel tracks on the ground (decals or a trail texture).
 8. Flying leaves: leaves kicked up when the car passes at speed (particles).
 9. Road surface variants per street (OSM surface, road class, street-name hash), one texture-array material, blended at junctions (3-5 m noise blend).
+10. Tree density A: fill the whole canopy area (pixels >= ~3 m) with trees packed by crown size, peaks set the tallest; ~1.5-2.5x trees.
+11. Tree density B: undergrowth, young trees and shrubs on grass near blocs by rule (with stage 3 hedges/bushes).
